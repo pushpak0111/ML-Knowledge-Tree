@@ -1,0 +1,25 @@
+---
+description: Knowledge content lives in data files, never in components
+alwaysApply: true
+---
+
+# Knowledge data
+
+Content changes daily. Components read data. They never embed topic titles, notes, or parent links.
+
+- Hierarchy only: `src/data/tree.json` fields `id`, `title`, `type`, `parentId`, `order`, `summary`, `tags`.
+- One note per concept: `src/content/<id>.md`. Frontmatter: `id`, `title`, `type`, `prerequisites`, `related`, optional `alsoRelevantTo`.
+- `type` is `concept | algorithm | technique | metric | tool | category`.
+- Ids are stable kebab-case slugs (`linear-regression`). Moving a branch changes `parentId` only.
+- One structural parent per node. Cross-references are `[[id]]` or `[[id|label]]`, plus `alsoRelevantTo`. Do not copy a topic into a second tree node.
+- Ignore unknown tree.json fields. A future reference-node field must be able to land without a rewrite.
+- Phase 6 edits belong in a localStorage overlay plus JSON export. Do not write `tree.json` from the app in earlier phases.
+- After content edits, `npm run validate` must pass. It fails on broken `[[links]]`, duplicate ids, orphans, missing notes, and parent cycles.
+
+```json
+{ "id": "regression", "title": "Regression", "type": "category", "parentId": "supervised-learning", "order": 0, "summary": "Predict a number.", "tags": [] }
+```
+
+```md
+[[supervised-learning|supervised learning]]
+```

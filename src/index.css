@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: #09090b;
+  color: #fafafa;
+}
+
+.react-flow__node {
+  transition: transform 280ms ease;
+}
+
+.react-flow__controls-button {
+  background: #18181b;
+  border-bottom-color: #3f3f46;
+  fill: #e4e4e7;
+}
+
+.prose-note pre,
+.prose-note .overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: #3f3f46 #18181b;
+}
+
+.prose-note pre::-webkit-scrollbar,
+.prose-note .overflow-x-auto::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.prose-note pre::-webkit-scrollbar-track,
+.prose-note .overflow-x-auto::-webkit-scrollbar-track {
+  background: #18181b;
+  border-radius: 9999px;
+}
+
+.prose-note pre::-webkit-scrollbar-thumb,
+.prose-note .overflow-x-auto::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 9999px;
+}
+
+.prose-note pre::-webkit-scrollbar-thumb:hover,
+.prose-note .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+  background: #52525b;
+}

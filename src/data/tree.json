@@ -1,0 +1,337 @@
+[
+  {
+    "id": "machine-learning",
+    "title": "Machine Learning",
+    "type": "category",
+    "parentId": null,
+    "order": 1,
+    "summary": "Field where computers learn patterns from data instead of being explicitly programmed.",
+    "tags": [
+      "fundamentals"
+    ]
+  },
+  {
+    "id": "ai-vs-ml-vs-dl",
+    "title": "AI vs ML vs DL",
+    "type": "concept",
+    "parentId": "machine-learning",
+    "order": 1,
+    "summary": "AI is the broad goal, ML is learning from data, DL is ML using deep neural networks.",
+    "tags": [
+      "fundamentals"
+    ]
+  },
+  {
+    "id": "supervised-learning",
+    "title": "Supervised Learning",
+    "type": "category",
+    "parentId": "machine-learning",
+    "order": 2,
+    "summary": "Learning from labelled data: human experts provide the correct answers during training.",
+    "tags": [
+      "learning-type"
+    ]
+  },
+  {
+    "id": "regression",
+    "title": "Regression",
+    "type": "concept",
+    "parentId": "supervised-learning",
+    "order": 1,
+    "summary": "Supervised task that predicts a number.",
+    "tags": [
+      "supervised",
+      "task"
+    ]
+  },
+  {
+    "id": "classification",
+    "title": "Classification",
+    "type": "concept",
+    "parentId": "supervised-learning",
+    "order": 2,
+    "summary": "Supervised task that predicts a label / class.",
+    "tags": [
+      "supervised",
+      "task"
+    ]
+  },
+  {
+    "id": "forecasting",
+    "title": "Forecasting",
+    "type": "concept",
+    "parentId": "supervised-learning",
+    "order": 3,
+    "summary": "Predicting future values, mostly numbers, e.g. share market forecast.",
+    "tags": [
+      "supervised",
+      "task"
+    ]
+  },
+  {
+    "id": "recommendation-systems",
+    "title": "Recommendation Systems",
+    "type": "concept",
+    "parentId": "supervised-learning",
+    "order": 4,
+    "summary": "Recommend the best options possible, using methods like collaborative filtering.",
+    "tags": [
+      "supervised",
+      "task"
+    ]
+  },
+  {
+    "id": "subgroup-discovery",
+    "title": "Subgroup Discovery",
+    "type": "concept",
+    "parentId": "supervised-learning",
+    "order": 5,
+    "summary": "Descriptive supervised task: tagging sub-parts, e.g. multiple object detection or part-of-speech tagging.",
+    "tags": [
+      "supervised",
+      "task",
+      "descriptive"
+    ]
+  },
+  {
+    "id": "unsupervised-learning",
+    "title": "Unsupervised Learning",
+    "type": "category",
+    "parentId": "machine-learning",
+    "order": 3,
+    "summary": "Learning from data only, with no labels: groups similar patterns and finds outliers.",
+    "tags": [
+      "learning-type"
+    ]
+  },
+  {
+    "id": "clustering",
+    "title": "Clustering",
+    "type": "concept",
+    "parentId": "unsupervised-learning",
+    "order": 1,
+    "summary": "Grouping similar items, e.g. movies of a similar theme.",
+    "tags": [
+      "unsupervised",
+      "task"
+    ]
+  },
+  {
+    "id": "association-rule-learning",
+    "title": "Association Rule Learning",
+    "type": "concept",
+    "parentId": "unsupervised-learning",
+    "order": 2,
+    "summary": "Finds patterns of things that frequently occur together, e.g. items bought together.",
+    "tags": [
+      "unsupervised",
+      "task",
+      "descriptive"
+    ]
+  },
+  {
+    "id": "outlier-detection",
+    "title": "Outlier Detection",
+    "type": "concept",
+    "parentId": "unsupervised-learning",
+    "order": 3,
+    "summary": "Finding extreme or unusual values in data, e.g. fraud detection.",
+    "tags": [
+      "unsupervised",
+      "task"
+    ]
+  },
+  {
+    "id": "reinforcement-learning",
+    "title": "Reinforcement Learning",
+    "type": "category",
+    "parentId": "machine-learning",
+    "order": 4,
+    "summary": "An agent learns by taking decisions in an environment and learning from feedback.",
+    "tags": [
+      "learning-type"
+    ]
+  },
+  {
+    "id": "exploration-vs-exploitation",
+    "title": "Exploration vs Exploitation",
+    "type": "concept",
+    "parentId": "reinforcement-learning",
+    "order": 1,
+    "summary": "The trade-off between trying new actions and repeating actions known to work.",
+    "tags": [
+      "reinforcement"
+    ]
+  },
+  {
+    "id": "ml-model-building-flow",
+    "title": "ML Model Building Flow",
+    "type": "concept",
+    "parentId": "machine-learning",
+    "order": 5,
+    "summary": "The pipeline from raw data to predictions: preprocess, select features, train, test.",
+    "tags": [
+      "workflow"
+    ]
+  },
+  {
+    "id": "training-and-testing",
+    "title": "Training and Testing",
+    "type": "concept",
+    "parentId": "ml-model-building-flow",
+    "order": 1,
+    "summary": "Training is learning patterns and mapping; testing checks the model on unknown inputs.",
+    "tags": [
+      "workflow"
+    ]
+  },
+  {
+    "id": "data-splitting",
+    "title": "Data Splitting",
+    "type": "technique",
+    "parentId": "training-and-testing",
+    "order": 1,
+    "summary": "Ways to divide data into training and testing sets.",
+    "tags": [
+      "evaluation",
+      "splitting"
+    ]
+  },
+  {
+    "id": "random-split",
+    "title": "Random Training and Testing Split",
+    "type": "technique",
+    "parentId": "data-splitting",
+    "order": 1,
+    "summary": "Split all data into two random parts, e.g. 60% train and 40% test.",
+    "tags": [
+      "splitting"
+    ]
+  },
+  {
+    "id": "stratified-split",
+    "title": "Stratified Training and Testing Split",
+    "type": "technique",
+    "parentId": "data-splitting",
+    "order": 2,
+    "summary": "Random split that keeps the target class balance in both training and testing data.",
+    "tags": [
+      "splitting"
+    ]
+  },
+  {
+    "id": "k-fold",
+    "title": "K-Fold Cross Validation",
+    "type": "technique",
+    "parentId": "data-splitting",
+    "order": 3,
+    "summary": "Split data into k parts; each part is the test set once; the final result is the average.",
+    "tags": [
+      "splitting",
+      "cross-validation"
+    ]
+  },
+  {
+    "id": "loocv",
+    "title": "Leave One Out Cross Validation (LOOCV)",
+    "type": "technique",
+    "parentId": "data-splitting",
+    "order": 4,
+    "summary": "Each row is the test set once; all other rows train. Iterations = number of rows.",
+    "tags": [
+      "splitting",
+      "cross-validation"
+    ]
+  },
+  {
+    "id": "shuffle-split",
+    "title": "Shuffle Split",
+    "type": "technique",
+    "parentId": "data-splitting",
+    "order": 5,
+    "summary": "Repeated random splitting into training and testing n times; splits may overlap.",
+    "tags": [
+      "splitting"
+    ]
+  },
+  {
+    "id": "how-to-approach-an-ml-project",
+    "title": "How to Approach an ML Project",
+    "type": "concept",
+    "parentId": "machine-learning",
+    "order": 6,
+    "summary": "Checklist from problem definition to evaluation and deployment.",
+    "tags": [
+      "workflow",
+      "project"
+    ]
+  },
+  {
+    "id": "improving-model-performance",
+    "title": "Improving Model Performance",
+    "type": "concept",
+    "parentId": "machine-learning",
+    "order": 7,
+    "summary": "Two simple fixes for confusing examples: add more samples and add more complex features.",
+    "tags": [
+      "improvement"
+    ]
+  },
+  {
+    "id": "limits-of-ai",
+    "title": "Limits of AI",
+    "type": "concept",
+    "parentId": "machine-learning",
+    "order": 8,
+    "summary": "What AI/ML/DL can easily do, can do with effort, and cannot do today, and what limits it.",
+    "tags": [
+      "reality-check"
+    ]
+  },
+  {
+    "id": "data-drift",
+    "title": "Data Drift",
+    "type": "concept",
+    "parentId": "limits-of-ai",
+    "order": 1,
+    "summary": "Input data changes over time so the model sees data unlike what it was trained on.",
+    "tags": [
+      "reality-check"
+    ]
+  },
+  {
+    "id": "concept-drift",
+    "title": "Concept Drift",
+    "type": "concept",
+    "parentId": "limits-of-ai",
+    "order": 2,
+    "summary": "The relationship between inputs and the correct output changes over time.",
+    "tags": [
+      "reality-check"
+    ]
+  },
+  {
+    "id": "adversarial-attacks",
+    "title": "Adversarial Attacks on AI",
+    "type": "concept",
+    "parentId": "limits-of-ai",
+    "order": 3,
+    "summary": "Deliberately crafted inputs that make an AI model give wrong answers.",
+    "tags": [
+      "reality-check",
+      "security"
+    ]
+  },
+  {
+    "id": "pandas-basics",
+    "title": "Pandas Basics",
+    "type": "tool",
+    "parentId": "machine-learning",
+    "order": 9,
+    "summary": "Basic data analysis in pandas on the MarketArrivals dataset.",
+    "tags": [
+      "python",
+      "data-analysis"
+    ]
+  }
+]
