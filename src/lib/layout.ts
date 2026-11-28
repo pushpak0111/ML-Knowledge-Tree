@@ -12,6 +12,7 @@ export type TopicNodeData = {
   hasChildren: boolean;
   expanded: boolean;
   active: boolean;
+  dimmed: boolean;
 };
 
 export type TopicFlowNode = Node<TopicNodeData, 'topic'>;
@@ -44,7 +45,7 @@ export function layoutTopics(nodes: TopicFlowNode[], edges: Edge[]): TopicFlowNo
 
 export function toFlowNode(
   node: TreeNode,
-  options: { hasChildren: boolean; expanded: boolean; active: boolean },
+  options: { hasChildren: boolean; expanded: boolean; active: boolean; dimmed?: boolean },
 ): TopicFlowNode {
   return {
     id: node.id,
@@ -57,6 +58,7 @@ export function toFlowNode(
       hasChildren: options.hasChildren,
       expanded: options.expanded,
       active: options.active,
+      dimmed: options.dimmed ?? false,
     },
     sourcePosition: Position.Right,
     targetPosition: Position.Left,

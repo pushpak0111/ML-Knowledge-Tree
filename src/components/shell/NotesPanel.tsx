@@ -166,9 +166,20 @@ export function NotesPanel({ nodes, notes, mobileOpen, onClose }: NotesPanelProp
             {/* Header */}
             <header>
               <h1 className="text-xl font-semibold tracking-tight text-zinc-50">{node.title}</h1>
-              <p className={`mt-2 text-xs font-medium uppercase tracking-wide ${TYPE_STYLE[node.type].text}`}>
-                {TYPE_STYLE[node.type].label}
-              </p>
+              {(() => {
+                const style = TYPE_STYLE[node.type];
+                const Icon = style.icon;
+                return (
+                  <div className="mt-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${style.badgeBg} ${style.text}`}
+                    >
+                      <Icon className="h-3.5 w-3.5" aria-hidden />
+                      {style.label}
+                    </span>
+                  </div>
+                );
+              })()}
               <p className="mt-2 text-sm text-zinc-300">{node.summary}</p>
               <p className="mt-2 font-mono text-[11px] text-zinc-500">#{node.id}</p>
               {node.tags.length > 0 ? (

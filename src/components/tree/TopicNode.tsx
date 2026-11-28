@@ -4,24 +4,35 @@ import { TYPE_STYLE } from './typeStyle';
 
 export function TopicNode({ data }: NodeProps<TopicFlowNode>) {
   const style = TYPE_STYLE[data.nodeType];
+  const Icon = style.icon;
+  const isCategory = data.nodeType === 'category';
 
   return (
     <div
       title={data.summary}
       style={{ width: NODE_WIDTH, minHeight: NODE_HEIGHT }}
-      className={`flex items-start gap-2.5 rounded-lg border bg-zinc-900 px-3 py-3 shadow-sm ${style.border} ${
-        data.active ? 'ring-2 ring-sky-400' : ''
+      className={`relative flex items-center gap-2.5 overflow-hidden rounded-lg bg-zinc-900 pr-3 pl-4 py-3 shadow-sm transition-opacity ${
+        isCategory ? 'border-2' : 'border'
+      } ${style.border} ${data.active ? 'ring-2 ring-sky-400' : ''} ${
+        data.dimmed ? 'opacity-25' : 'opacity-100'
       }`}
     >
+      {/* Subtle tinted background over opaque zinc-900 base */}
+      <span className={`pointer-events-none absolute inset-0 ${style.bg}`} aria-hidden />
+      {/* 4px coloured left bar */}
+      <span className={`pointer-events-none absolute inset-y-0 left-0 w-1 ${style.bar}`} aria-hidden />
+      {/* Reserved top-right slot for future progress indicator (neutral, not type-coloured) */}
+      <span
+        className="pointer-events-none absolute top-2 right-2 h-2 w-2 rounded-full border border-zinc-700/80 bg-zinc-800/60"
+        aria-hidden
+      />
+
       <Handle type="target" position={Position.Left} className="!h-2 !w-2 !border-0 !bg-zinc-500" style={{ top: '50%' }} />
-      <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${style.dot}`} aria-hidden />
-      <span className="min-w-0 flex-1">
-        <span className={`block text-[10px] font-medium uppercase tracking-wide ${style.text}`}>
-          {style.label}
-        </span>
+      <Icon className={`relative h-4 w-4 shrink-0 ${style.text}`} aria-hidden />
+      <span className="relative min-w-0 flex-1 pr-2">
         {/* Title wraps to two lines max */}
         <span
-          className="mt-0.5 block text-[17px] font-medium leading-snug text-zinc-100"
+          className={`block text-[17px] leading-snug text-zinc-100 ${isCategory ? 'font-bold' : 'font-medium'}`}
           style={{
             display: '-webkit-box',
             WebkitBoxOrient: 'vertical',
@@ -32,7 +43,9 @@ export function TopicNode({ data }: NodeProps<TopicFlowNode>) {
           {data.title}
         </span>
       </span>
-      {data.hasChildren ? <Chevron expanded={data.expanded} /> : <span className="w-4 shrink-0" />}
+      <span className="relative shrink-0">
+        {data.hasChildren ? <Chevron expanded={data.expanded} /> : <span className="block w-4" />}
+      </span>
       <Handle type="source" position={Position.Right} className="!h-2 !w-2 !border-0 !bg-zinc-500" style={{ top: '50%' }} />
     </div>
   );
@@ -42,7 +55,7 @@ function Chevron({ expanded }: { expanded: boolean }) {
   return (
     <svg
       viewBox="0 0 20 20"
-      className={`mt-1 h-4 w-4 shrink-0 text-zinc-400 transition-transform ${expanded ? 'rotate-90' : ''}`}
+      className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform ${expanded ? 'rotate-90' : ''}`}
       aria-hidden
     >
       <path

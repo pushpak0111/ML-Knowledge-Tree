@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ancestorIds, flattenOutline, indexTree } from '../../lib/tree';
 import { useKnowledgeStore } from '../../store/useKnowledgeStore';
 import type { TreeNode } from '../../types/knowledge';
+import { TYPE_STYLE } from '../tree/typeStyle';
 
 type SidebarProps = {
   nodes: TreeNode[];
@@ -162,6 +163,11 @@ function TreeOutline({ outline, activeId, expandedInSidebar, onSelect }: TreeOut
               ) : (
                 <span className="h-3 w-3 shrink-0" />
               )}
+              {(() => {
+                const style = TYPE_STYLE[node.type];
+                const Icon = style.icon;
+                return <Icon className={`h-3.5 w-3.5 shrink-0 ${style.text}`} aria-hidden />;
+              })()}
               <span className="truncate">{node.title}</span>
             </button>
           </li>
