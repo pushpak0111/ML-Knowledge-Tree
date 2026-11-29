@@ -27,6 +27,9 @@ flowchart LR
 ```
 > ✦ Added by AI (simplified; your slide shows 5 iterations with the Test block moving)
 
+![K-fold cross validation diagram](https://commons.wikimedia.org/wiki/Special:FilePath/K-fold_cross_validation_EN.svg)
+*Each fold is the test set once; the rest is training. Image: Wikimedia Commons.*
+
 ## Stratified K-Fold
 In each split, the **class distribution of the original data is maintained**, like [[stratified-split]].
 

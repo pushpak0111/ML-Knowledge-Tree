@@ -11,6 +11,9 @@ source: Day 2 notes
 ## Definition
 **D**ensity-**B**ased **S**patial **C**lustering of **A**pplications with **N**oise. Uses **eps** and **min_samples** to decide the density.
 
+![DBSCAN core, border and noise points](https://commons.wikimedia.org/wiki/Special:FilePath/DBSCAN-Illustration.svg)
+*Core points, border points and noise points. Image: Wikimedia Commons.*
+
 ## Advantages
 - Doesn't require the number of clusters at the beginning.
 - Can cluster even complex shapes.

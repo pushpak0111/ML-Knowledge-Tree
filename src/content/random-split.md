@@ -20,3 +20,5 @@ Model performance depends on the patterns of data in training and testing.
 
 ## Next
 [[stratified-split]] balances the target class.
+
+See [[random-state]] to make the random split repeatable.

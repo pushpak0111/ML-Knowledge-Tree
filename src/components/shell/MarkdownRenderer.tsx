@@ -8,7 +8,7 @@
  * - "✦ Added by AI" blockquotes → purple tint
  * - "⚠ Please check" blockquotes → amber tint
  */
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -58,33 +58,47 @@ async function loadMermaid() {
 }
 
 function MermaidBlock({ code }: { code: string }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const [svg, setSvg] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    setSvg(null);
+    setError(null);
     void loadMermaid().then(async () => {
-      if (cancelled || !ref.current) return;
+      if (cancelled) return;
       const { default: mermaid } = await import('mermaid');
       const id = `mermaid-${Math.random().toString(36).slice(2)}`;
       try {
-        const { svg } = await mermaid.render(id, code);
-        if (!cancelled && ref.current) {
-          ref.current.innerHTML = svg;
+        const result = await mermaid.render(id, code);
+        if (!cancelled) {
+          setSvg(result.svg);
         }
-      } catch {
-        if (!cancelled && ref.current) {
-          ref.current.textContent = code;
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to render diagram.');
         }
       }
     });
     return () => { cancelled = true; };
   }, [code]);
 
+  if (error) {
+    return (
+      <div className="my-4 rounded-lg border border-amber-500/40 bg-amber-950/20 p-3 text-xs text-amber-300">
+        <p className="font-medium">Could not render Mermaid diagram: {error}</p>
+        <pre className="mt-2 overflow-x-auto rounded bg-zinc-900 p-3 font-mono text-zinc-300">
+          <code>{code}</code>
+        </pre>
+      </div>
+    );
+  }
+
   return (
     <div
-      ref={ref}
-      className="my-4 overflow-x-auto rounded-lg border border-zinc-700 bg-zinc-900/60 p-4 text-center"
+      className="my-4 overflow-x-auto rounded-lg border border-zinc-700 bg-zinc-900/60 p-4 text-center [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
       aria-label="Mermaid diagram"
+      dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}
     />
   );
 }
@@ -203,6 +217,19 @@ export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: Markdo
     // ── Horizontal rule ──
     hr: () => <hr className="my-6 border-zinc-700" />,
 
+    // ── Images ──
+    img: ({ src, alt, title }) => (
+      <img
+        src={src}
+        alt={alt ?? ''}
+        title={title}
+        className="my-4 mx-auto block max-w-full rounded-lg bg-zinc-100 p-2"
+      />
+    ),
+
+    // ── Unwrap default <pre> so fenced code & mermaid control their own wrapper ──
+    pre: ({ children }) => <>{children}</>,
+
     // ── Code blocks (fenced) and inline code ──
     // react-markdown v10 uses a single 'code' component for both.
     // Inline code has no className; fenced code has className="language-xxx"
@@ -214,8 +241,8 @@ export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: Markdo
       };
 
       const isInline = !className && node?.tagName !== 'pre';
-      const lang = (className ?? '').replace('language-', '').trim();
-      const raw = String(children ?? '').replace(/\n$/, '');
+      const lang = /language-([a-z0-9-]+)/i.exec(className ?? '')?.[1]?.toLowerCase() ?? '';
+      const raw = extractText(children).replace(/\n$/, '');
 
       if (isInline) {
         return (
@@ -279,7 +306,10 @@ export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: Markdo
     <div className="prose-note">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath, [remarkWikiLinks, { titles }]]}
-        rehypePlugins={[rehypeKatex, [rehypeHighlight, { detect: true, ignoreMissing: true }]]}
+        rehypePlugins={[
+          rehypeKatex,
+          [rehypeHighlight, { detect: true, ignoreMissing: true, plainText: ['mermaid'] }],
+        ]}
         components={components}
       >
         {content}

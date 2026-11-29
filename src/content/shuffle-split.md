@@ -11,8 +11,8 @@ source: Day 1 notes
 ## How it works
 Repeated **random** splitting. Data is split into training and testing **n times**, and splits **may overlap**. n is given by the user.
 
-**Example from your slide:** 20 samples, n=5, training 60%, test 40% → "10 iterations".
+**Example:** 20 samples, n=5, training 60%, test 40%.
 
-> ⚠ **Please check:** with n=5, I would expect 5 iterations (each with 12 training and 8 test samples), not 10. Tell me which is right and I will fix the note.
+With `n_splits = 5`, scikit-learn's `ShuffleSplit` runs exactly **5 iterations** (`n_splits` is the "number of re-shuffling & splitting iterations"). With 20 samples and a 60% / 40% split, each iteration has **12 training and 8 test samples**. Because every iteration re-shuffles independently, the test sets of different iterations can overlap.
 
 Compare with [[random-split]] (done once) and [[k-fold]] (no overlap between test parts).

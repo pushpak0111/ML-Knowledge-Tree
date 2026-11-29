@@ -11,6 +11,9 @@ source: Day 2 notes
 ## Definition
 Creates **K clusters** based on the **Euclidean distance** between points. It aims at reducing **inertia / WCSS** ([[wcss]]). Every point is assigned one cluster number. Training and testing are possible: **unseen data can be assigned one of the learned clusters**. Used for segmentation of data.
 
+![K-means convergence animation](https://commons.wikimedia.org/wiki/Special:FilePath/K-means_convergence.gif)
+*The centroids move step by step until they stop changing. Image: Wikimedia Commons.*
+
 ## Training
 **Input from user:** X_train (without Y / label / target) and **K**, the number of clusters.
 
@@ -62,3 +65,9 @@ y_pred = mykmeans.predict(X_test)
 Split logic: [[random-split]]. Evaluation: [[silhouette-coefficient]].
 
 > ✦ Added by AI: k-means is distance-based, so the scale of the columns affects the result. See [[feature-scaling]].
+
+## From your handwritten notes
+- A calculation by hand: [[k-means-worked-example]]
+- How to choose K (elbow method): [[choosing-k]]
+- Fixed random results: [[random-state]]
+- The 4 scikit-learn steps (import, instance, fit, predict): [[sklearn-workflow]]

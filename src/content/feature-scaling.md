@@ -1,32 +1,24 @@
 ---
 id: feature-scaling
 title: "Feature Scaling (Normalize / Standardize)"
-type: technique
+type: category
 prerequisites: []
-related: ["k-means", "dbscan", "test-data-preprocessing"]
+related: ["standard-scaler", "min-max-scaler", "robust-scaler", "k-means", "dbscan", "test-data-preprocessing"]
 alsoRelevantTo: []
-source: Day 2 notes
+source: Day 2 slides + handwritten notes
 ---
 
 ## Definition
 Step 6 of [[data-preprocessing]]: **Normalize / Standardize the numeric columns.**
 
-## Standardization
-$$z = \frac{x - \text{mean}}{\text{std}}$$
-> ✦ Added by AI (formula written out; your notebook computes exactly this)
+Why: columns live on very different scales. Your example: **Age 0–100** and **Salary 40K to 2 lakhs**. After standardizing, every column has mean = 0 and std dev = 1.
 
-## Code from your notebook
-```python
-# manual: (x - mean) / std on the continuous columns
-cont_columns = df_ohe.columns[df_ohe.nunique() > 15]
-df_ohe.loc[:, cont_columns] = (df_ohe.loc[:, cont_columns] - df_ohe.loc[:, cont_columns].mean()) / df_ohe.loc[:, cont_columns].std()
-
-# same thing with scikit-learn
-from sklearn.preprocessing import StandardScaler
-sc = StandardScaler()
-df_ohe.loc[:, cont_columns] = sc.fit_transform(df_ohe.loc[:, cont_columns])
-df_ohe.loc[:, cont_columns].mean()     # ~ 0
-```
+## Three scalers from your handwritten notes
+| # | Scaler | Formula | Notes |
+|---|---|---|---|
+| 1 | [[standard-scaler]] (Z-score) | $x_{new}=\dfrac{x_{old}-\mu}{\sigma}$ | mean = 0, std dev = 1; fails when outliers occur |
+| 2 | [[min-max-scaler]] | $x_{new}=\dfrac{x-x_{min}}{x_{max}-x_{min}}$ | values between 0 and 1; used in image processing |
+| 3 | [[robust-scaler]] | $x_{new}=\dfrac{x_{old}-\text{median}}{\text{IQR}}$ | uses median and IQR |
 
 ## Where scaling matters
 - [[dbscan]]: your slide says the data should be standardized or scaled so that parameters are easier to tune.

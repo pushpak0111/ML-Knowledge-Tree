@@ -26,3 +26,6 @@ See [[data-preprocessing]].
 
 ## Next
 How training and testing work: [[training-and-testing]].
+
+## Standard scikit-learn steps
+Import, create an instance, `fit()`, `predict()`: see [[sklearn-workflow]].

@@ -14,7 +14,7 @@ Step 1 of [[data-preprocessing]]: find out which columns are categorical (ordina
 ## Thumb rule
 Few unique values → categorical; many unique values → continuous / numeric.
 
-> ⚠ **Please check:** your notebook uses **≤ 15** unique values as the thumb rule, while your tasks file (Heart disease, Q8 and Q9) uses **≤ 10**. Which threshold do you want as the standard?
+There is no fixed rule: your notebook (Employee data) uses **≤ 15** unique values, while the Heart disease practice tasks use **≤ 10**. Pick the limit that suits the dataset, and check borderline columns by hand.
 
 ## Code from your notebook
 ```python

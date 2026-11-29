@@ -43,3 +43,9 @@ custid · date · location · total_bill
 **Common Machine Learning tasks:** [[clustering]] · [[association-rule-learning]] · [[outlier-detection]]
 
 **Common Deep Learning tasks:** data generation (generative networks), image generation, speech synthesis, text generation, language modelling, topic modelling.
+
+## Terminology and recap (from your handwritten notes)
+- No human intervention is required.
+- Data is provided with **no labels / expert (human) opinion**.
+- Similar patterns are grouped together; non-regular / **outlier** patterns are identified.
+- A row is also called a **sample**, a **datapoint** or a **vector**.

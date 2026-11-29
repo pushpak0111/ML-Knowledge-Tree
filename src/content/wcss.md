@@ -5,12 +5,13 @@ type: metric
 prerequisites: []
 related: ["k-means", "choosing-k", "silhouette-coefficient"]
 alsoRelevantTo: []
-source: Day 2 notes
+source: Day 2 slides + handwritten notes
 ---
 
-Take the **sum of the squares of the distance of every point in the cluster from its centroid**.
+**WCSS (inertia):** take the sum of the squares of the distance of every point in a cluster from its centroid.
 
-$$\text{WCSS} = \sum_{j=1}^{K} \sum_{x \in C_j} \lVert x - \mu_j \rVert^2$$
-> ✦ Added by AI (formula written out; the slide describes it in words)
+$$\text{WCSS} = \sum_{i=1}^{K} \sum_{x_j \in c_i} \lVert x_j - \mu_i \rVert^2$$
 
-Also called **inertia**: it is what [[k-means]] tries to reduce and what `mykmeans.inertia_` returns in [[choosing-k]]. Compare [[silhouette-coefficient]].
+Here K is the number of clusters, c_i is cluster i and μ_i is its centroid (your handwritten formula writes the outer limit as n).
+
+It is what [[k-means]] tries to reduce and what `mykmeans.inertia_` returns in [[choosing-k]]. Compare [[silhouette-coefficient]].

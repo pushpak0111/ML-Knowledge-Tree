@@ -3,18 +3,21 @@ id: encoding-categorical-features
 title: "Encoding Categorical Features"
 type: category
 prerequisites: []
-related: ["label-encoding", "one-hot-encoding"]
+related: ["label-encoding", "one-hot-encoding", "target-encoding"]
 alsoRelevantTo: []
-source: Day 2 notes
+source: Day 2 slides + handwritten notes
 ---
 
-## Why
-Models work on numbers, so string columns must be converted to numbers.
+## Definition
+**Encoding = converting categorical values into numbers.** Models work on numbers, so string columns must be converted.
 
-| Column kind | Method |
-|---|---|
-| ordinal (has an order) | [[label-encoding]] |
-| nominal (no order) | [[one-hot-encoding]] (dummy variables) |
+## Two kinds of categorical data
+| Kind | Meaning | Examples (from your notes) | Method |
+|---|---|---|---|
+| **Nominal** | identity only, no order | dept_name, gender, blood type, city_name | [[one-hot-encoding]] (dummy variables) |
+| **Ordinal** | an **order is there** | education level, ratings | [[label-encoding]] |
+
+Another method from your notes: [[target-encoding]].
 
 Find the string columns first:
 ```python

@@ -28,10 +28,14 @@ df_ohe.fillna(df_ohe.median(), inplace=True)
 df_ohe.isna().sum()
 ```
 
-> ✦ Added by AI
-> Rule of thumb: **median** for numeric columns with extreme values, **mean** for roughly symmetric numeric columns, **mode** for categorical columns.
+## Which value to fill with (from your handwritten notes)
+| Fill with | Used when |
+|---|---|
+| **mean** | analysis or research purpose |
+| **median** | practical purposes |
+| **mode** | generally used for categorical data |
 
-> ⚠ **Please check:** in the notebook the median is computed on the whole data (for practice). Your slides say the filling value must be learned from **training data** and reused on test data. See [[test-data-preprocessing]].
+In the notebook the median is computed on the whole data, to keep the exercise simple. In a real project the fill value is **learned from the training data only** and reused on test data ([[test-data-preprocessing]]), which is also how scikit-learn's imputers work (`fit` on train, `transform` on test).
 
 ## Practice
 `-9` as a missing marker in the Heart disease dataset: [[heart-disease-pandas-practice]].
