@@ -106,11 +106,11 @@
   },
   {
     "id": "clustering",
-    "title": "Clustering",
-    "type": "concept",
+    "title": "Clustering (Cluster Analysis)",
+    "type": "category",
     "parentId": "unsupervised-learning",
     "order": 1,
-    "summary": "Grouping similar items, e.g. movies of a similar theme.",
+    "summary": "Grouping similar objects together with no labels; methods include k-means, hierarchical, DBSCAN.",
     "tags": [
       "unsupervised",
       "task"
@@ -332,6 +332,301 @@
     "tags": [
       "python",
       "data-analysis"
+    ]
+  },
+  {
+    "id": "data-preprocessing",
+    "title": "Data Preprocessing",
+    "type": "category",
+    "parentId": "machine-learning",
+    "order": 10,
+    "summary": "Cleaning and converting raw data into numbers a model can learn from, in a fixed order of steps.",
+    "tags": [
+      "preprocessing",
+      "workflow"
+    ]
+  },
+  {
+    "id": "unique-value-analysis",
+    "title": "Unique Value Analysis",
+    "type": "technique",
+    "parentId": "data-preprocessing",
+    "order": 1,
+    "summary": "Counting unique values per column to decide categorical vs numeric columns.",
+    "tags": [
+      "preprocessing",
+      "pandas"
+    ]
+  },
+  {
+    "id": "handling-missing-values",
+    "title": "Handling Missing Values",
+    "type": "technique",
+    "parentId": "data-preprocessing",
+    "order": 2,
+    "summary": "Mark missing values as np.nan, drop columns above a threshold, then fill with mean / median / mode.",
+    "tags": [
+      "preprocessing",
+      "missing-values"
+    ]
+  },
+  {
+    "id": "removing-useless-columns-and-duplicates",
+    "title": "Removing Useless Columns and Duplicates",
+    "type": "technique",
+    "parentId": "data-preprocessing",
+    "order": 3,
+    "summary": "Drop single-value and ID columns, keep a VALID columns list, and drop repeated rows.",
+    "tags": [
+      "preprocessing",
+      "pandas"
+    ]
+  },
+  {
+    "id": "encoding-categorical-features",
+    "title": "Encoding Categorical Features",
+    "type": "category",
+    "parentId": "data-preprocessing",
+    "order": 4,
+    "summary": "Converting string columns to numbers: label encoding for ordinal, one-hot encoding for nominal.",
+    "tags": [
+      "preprocessing",
+      "encoding"
+    ]
+  },
+  {
+    "id": "label-encoding",
+    "title": "Label Encoding",
+    "type": "technique",
+    "parentId": "encoding-categorical-features",
+    "order": 1,
+    "summary": "Map ordered categories to numbers by hand, e.g. Non-Travel=0, Travel_Rarely=1, Travel_Frequently=2.",
+    "tags": [
+      "preprocessing",
+      "encoding"
+    ]
+  },
+  {
+    "id": "one-hot-encoding",
+    "title": "One-Hot Encoding",
+    "type": "technique",
+    "parentId": "encoding-categorical-features",
+    "order": 2,
+    "summary": "Make a separate 0/1 column for every category of a nominal column (dummy variables).",
+    "tags": [
+      "preprocessing",
+      "encoding"
+    ]
+  },
+  {
+    "id": "feature-scaling",
+    "title": "Feature Scaling (Normalize / Standardize)",
+    "type": "technique",
+    "parentId": "data-preprocessing",
+    "order": 5,
+    "summary": "Bring numeric columns to a similar scale, e.g. standardization to mean 0 and standard deviation 1.",
+    "tags": [
+      "preprocessing",
+      "scaling"
+    ]
+  },
+  {
+    "id": "outlier-handling",
+    "title": "Outlier Handling in Preprocessing",
+    "type": "technique",
+    "parentId": "data-preprocessing",
+    "order": 6,
+    "summary": "Handle outliers on the training data only, and only if required.",
+    "tags": [
+      "preprocessing",
+      "outliers"
+    ]
+  },
+  {
+    "id": "test-data-preprocessing",
+    "title": "Test Data Preprocessing",
+    "type": "technique",
+    "parentId": "data-preprocessing",
+    "order": 7,
+    "summary": "Apply the same steps to test data, using only VALID columns and the values learned from training data.",
+    "tags": [
+      "preprocessing",
+      "leakage"
+    ]
+  },
+  {
+    "id": "heart-disease-pandas-practice",
+    "title": "Heart Disease Dataset: Pandas Practice",
+    "type": "tool",
+    "parentId": "pandas-basics",
+    "order": 1,
+    "summary": "12 pandas tasks on the Heart disease dataset: rename, drop, replace -9 with NA, count NA, unique values, save.",
+    "tags": [
+      "python",
+      "pandas",
+      "practice"
+    ]
+  },
+  {
+    "id": "python-basics-practice",
+    "title": "Simple Python Practice",
+    "type": "tool",
+    "parentId": "pandas-basics",
+    "order": 2,
+    "summary": "Three plain-Python exercises: unique values, label encoding a list, mean / median / mode without libraries.",
+    "tags": [
+      "python",
+      "practice"
+    ]
+  },
+  {
+    "id": "k-means",
+    "title": "K-Means Clustering",
+    "type": "algorithm",
+    "parentId": "clustering",
+    "order": 1,
+    "summary": "Creates K clusters by repeatedly assigning points to the nearest centroid and recomputing centroids.",
+    "tags": [
+      "unsupervised",
+      "clustering",
+      "algorithm"
+    ]
+  },
+  {
+    "id": "k-means-plus-plus",
+    "title": "K-Means++ (Choosing Initial Points)",
+    "type": "technique",
+    "parentId": "k-means",
+    "order": 1,
+    "summary": "Smart way to pick starting centroids: far-away points are more likely to be chosen.",
+    "tags": [
+      "unsupervised",
+      "clustering"
+    ]
+  },
+  {
+    "id": "choosing-k",
+    "title": "Choosing K (Trying Multiple Values)",
+    "type": "technique",
+    "parentId": "k-means",
+    "order": 2,
+    "summary": "Run k-means for several K and plot inertia to pick a sensible K.",
+    "tags": [
+      "unsupervised",
+      "clustering"
+    ]
+  },
+  {
+    "id": "hierarchical-clustering",
+    "title": "Hierarchical Clustering",
+    "type": "category",
+    "parentId": "clustering",
+    "order": 2,
+    "summary": "Builds clusters step by step from one cluster to N clusters, shown as a dendrogram; for descriptive analysis.",
+    "tags": [
+      "unsupervised",
+      "clustering"
+    ]
+  },
+  {
+    "id": "agglomerative-clustering",
+    "title": "Agglomerative Clustering",
+    "type": "algorithm",
+    "parentId": "hierarchical-clustering",
+    "order": 1,
+    "summary": "Start with every point as a cluster and keep merging the two closest clusters until one remains.",
+    "tags": [
+      "unsupervised",
+      "clustering",
+      "algorithm"
+    ]
+  },
+  {
+    "id": "linkage",
+    "title": "Linkage (Closeness Between Clusters)",
+    "type": "technique",
+    "parentId": "agglomerative-clustering",
+    "order": 1,
+    "summary": "Single, complete, average and Ward: different ways to measure the distance between two clusters.",
+    "tags": [
+      "unsupervised",
+      "clustering"
+    ]
+  },
+  {
+    "id": "dendrogram",
+    "title": "Dendrogram",
+    "type": "concept",
+    "parentId": "hierarchical-clustering",
+    "order": 2,
+    "summary": "Tree diagram of the merges in hierarchical clustering; used to read off the number of clusters.",
+    "tags": [
+      "unsupervised",
+      "clustering"
+    ]
+  },
+  {
+    "id": "dbscan",
+    "title": "DBSCAN",
+    "type": "algorithm",
+    "parentId": "clustering",
+    "order": 3,
+    "summary": "Density-based clustering using eps and min_samples; finds clusters of any shape and marks noise points.",
+    "tags": [
+      "unsupervised",
+      "clustering",
+      "algorithm",
+      "outliers"
+    ]
+  },
+  {
+    "id": "dbscan-choosing-eps",
+    "title": "DBSCAN: Finding the Right eps (Knee Method)",
+    "type": "technique",
+    "parentId": "dbscan",
+    "order": 1,
+    "summary": "Plot sorted nearest-neighbour distances and pick eps at the knee, where the curve bends sharply.",
+    "tags": [
+      "unsupervised",
+      "clustering"
+    ]
+  },
+  {
+    "id": "clustering-evaluation",
+    "title": "Clustering Evaluation",
+    "type": "category",
+    "parentId": "clustering",
+    "order": 4,
+    "summary": "Judging clusters without labels, since group numbers are random and not fixed.",
+    "tags": [
+      "unsupervised",
+      "evaluation"
+    ]
+  },
+  {
+    "id": "silhouette-coefficient",
+    "title": "Silhouette Coefficient",
+    "type": "metric",
+    "parentId": "clustering-evaluation",
+    "order": 1,
+    "summary": "Score from -1 to 1 comparing how close a sample is to its own cluster vs the nearest other cluster.",
+    "tags": [
+      "unsupervised",
+      "evaluation",
+      "metric"
+    ]
+  },
+  {
+    "id": "wcss",
+    "title": "WCSS (Within Cluster Sum of Squares)",
+    "type": "metric",
+    "parentId": "clustering-evaluation",
+    "order": 2,
+    "summary": "Sum of squared distances of each point to its cluster centroid; the same as k-means inertia.",
+    "tags": [
+      "unsupervised",
+      "evaluation",
+      "metric"
     ]
   }
 ]

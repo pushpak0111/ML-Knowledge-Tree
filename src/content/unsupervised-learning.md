@@ -32,3 +32,14 @@ custid · date · location · total_bill
 
 ## Compare
 [[supervised-learning]] needs labels and is far more common in products.
+
+## More from your Day 2 slides
+- Doesn't require a label / target (Y). **Only features (X)** are required.
+- It **requires training on training data**: find patterns in the training data, then use them to predict the pattern or group of test data.
+- Can **generate new data** based on learnt patterns.
+- Limited performance and prone to errors.
+- Applications: analysis of data, finding similar groups / segments, fraud / outlier detection.
+
+**Common Machine Learning tasks:** [[clustering]] · [[association-rule-learning]] · [[outlier-detection]]
+
+**Common Deep Learning tasks:** data generation (generative networks), image generation, speech synthesis, text generation, language modelling, topic modelling.

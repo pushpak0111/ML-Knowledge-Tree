@@ -3,7 +3,7 @@ id: pandas-basics
 title: "Pandas Basics"
 type: tool
 prerequisites: []
-related: ["machine-learning"]
+related: ["machine-learning", "heart-disease-pandas-practice", "python-basics-practice", "data-preprocessing"]
 alsoRelevantTo: []
 source: Day 1 notes
 ---
@@ -48,3 +48,8 @@ df[df['market'] == 'ABOHAR(PB)'].groupby('year')['priceMax'].max()
 
 ## Where this is used
 Loading and exploring data is the first step of the [[ml-model-building-flow]].
+
+## Practice
+- [[heart-disease-pandas-practice]] (12 tasks on the Heart disease dataset)
+- [[python-basics-practice]] (3 plain Python exercises)
+- Using pandas for cleaning: [[data-preprocessing]]

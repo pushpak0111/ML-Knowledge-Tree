@@ -3,7 +3,7 @@ id: machine-learning
 title: "Machine Learning"
 type: category
 prerequisites: []
-related: ["ai-vs-ml-vs-dl", "supervised-learning", "unsupervised-learning", "reinforcement-learning"]
+related: ["ai-vs-ml-vs-dl", "supervised-learning", "unsupervised-learning", "reinforcement-learning", "data-preprocessing"]
 alsoRelevantTo: []
 source: Day 1 notes
 ---
@@ -51,6 +51,7 @@ Finger print scanner · Share market analysis · Iris scanner · Number plate de
 - [[ai-vs-ml-vs-dl]]
 - Types of learning: [[supervised-learning]], [[unsupervised-learning]], [[reinforcement-learning]]
 - How a model is built: [[ml-model-building-flow]]
+- Preparing data: [[data-preprocessing]]
 - Planning a project: [[how-to-approach-an-ml-project]]
 - Reality check: [[limits-of-ai]]
 - Tooling: [[pandas-basics]]

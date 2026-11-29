@@ -21,5 +21,8 @@ flowchart LR
 ## Steps
 Data → Training data / Testing data → Pre-processing (ETL) → Feature selection → Model training → ML model → New data → Predictions
 
+## Pre-processing in detail
+See [[data-preprocessing]].
+
 ## Next
 How training and testing work: [[training-and-testing]].
