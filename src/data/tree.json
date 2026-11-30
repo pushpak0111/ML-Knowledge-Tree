@@ -1201,5 +1201,323 @@
       "python",
       "feature-selection"
     ]
+  },
+  {
+    "id": "logistic-regression",
+    "title": "Logistic Regression",
+    "type": "algorithm",
+    "parentId": "classification",
+    "order": 2,
+    "summary": "Linear model that turns a weighted sum into a probability (0 to 1) with the sigmoid; used for binary and multi-class classification.",
+    "tags": [
+      "supervised",
+      "classification",
+      "algorithm"
+    ]
+  },
+  {
+    "id": "sigmoid-function",
+    "title": "Sigmoid (Logistic) Function",
+    "type": "concept",
+    "parentId": "logistic-regression",
+    "order": 1,
+    "summary": "S-shaped curve that squeezes any real number into a value between 0 and 1.",
+    "tags": [
+      "supervised",
+      "function"
+    ]
+  },
+  {
+    "id": "softmax-function",
+    "title": "Softmax Function (Multinomial)",
+    "type": "concept",
+    "parentId": "logistic-regression",
+    "order": 2,
+    "summary": "Normalizes class scores into probabilities that add up to 1; the largest becomes the predicted class.",
+    "tags": [
+      "supervised",
+      "function"
+    ]
+  },
+  {
+    "id": "multiclass-logistic-regression",
+    "title": "Logistic Regression for Multi-class",
+    "type": "technique",
+    "parentId": "logistic-regression",
+    "order": 3,
+    "summary": "Two ways: softmax (one equation per class, fast) or One-vs-Rest (one model per class, slow).",
+    "tags": [
+      "supervised",
+      "classification"
+    ]
+  },
+  {
+    "id": "logistic-regression-parameters",
+    "title": "Logistic Regression Parameters",
+    "type": "technique",
+    "parentId": "logistic-regression",
+    "order": 4,
+    "summary": "solver, l1_ratio, class_weight and C: how the coefficients are found and how much regularization is applied.",
+    "tags": [
+      "supervised",
+      "tuning",
+      "python"
+    ]
+  },
+  {
+    "id": "naive-bayes",
+    "title": "Naive Bayes",
+    "type": "algorithm",
+    "parentId": "classification",
+    "order": 3,
+    "summary": "Probabilistic classifier based on Bayes rule that assumes the input features are independent.",
+    "tags": [
+      "supervised",
+      "classification",
+      "algorithm"
+    ]
+  },
+  {
+    "id": "probability-basics",
+    "title": "Probability Basics: Joint, Marginal, Conditional, Bayes Rule",
+    "type": "concept",
+    "parentId": "naive-bayes",
+    "order": 1,
+    "summary": "The probability ideas behind Naive Bayes, ending in the Bayes rule P(C|x) = P(C)P(x|C)/P(x).",
+    "tags": [
+      "probability"
+    ]
+  },
+  {
+    "id": "naive-bayes-example",
+    "title": "Naive Bayes: Worked Example (Accident Data)",
+    "type": "technique",
+    "parentId": "naive-bayes",
+    "order": 2,
+    "summary": "14 rows of time of day and vehicle type vs accident: all probabilities and two predictions worked out.",
+    "tags": [
+      "supervised",
+      "example"
+    ]
+  },
+  {
+    "id": "naive-bayes-types",
+    "title": "Types of Naive Bayes",
+    "type": "concept",
+    "parentId": "naive-bayes",
+    "order": 3,
+    "summary": "Gaussian, Multinomial, Complement, Categorical and Bernoulli: which to use for which data.",
+    "tags": [
+      "supervised",
+      "classification"
+    ]
+  },
+  {
+    "id": "svm",
+    "title": "Support Vector Machine (SVM)",
+    "type": "algorithm",
+    "parentId": "classification",
+    "order": 4,
+    "summary": "Finds the decision boundary with the maximum margin between two classes; handles non-linear data with kernels.",
+    "tags": [
+      "supervised",
+      "classification",
+      "algorithm"
+    ]
+  },
+  {
+    "id": "svm-parameters",
+    "title": "SVM Parameters",
+    "type": "technique",
+    "parentId": "svm",
+    "order": 1,
+    "summary": "C (regularization), kernel (linear, rbf, poly, sigmoid) and gamma (radius of impact of support vectors).",
+    "tags": [
+      "supervised",
+      "tuning",
+      "python"
+    ]
+  },
+  {
+    "id": "svm-kernel-example",
+    "title": "SVM Kernel Example: Similarity Matrix",
+    "type": "technique",
+    "parentId": "svm",
+    "order": 2,
+    "summary": "7 points: the RBF similarity of every point to every other point shows which points belong together.",
+    "tags": [
+      "supervised",
+      "kernel",
+      "example"
+    ]
+  },
+  {
+    "id": "knn",
+    "title": "K Nearest Neighbors (KNN)",
+    "type": "algorithm",
+    "parentId": "classification",
+    "order": 5,
+    "summary": "Predicts from the K closest training points: majority class for classification, mean for regression.",
+    "tags": [
+      "supervised",
+      "classification",
+      "algorithm"
+    ]
+  },
+  {
+    "id": "ensemble-learning",
+    "title": "Ensemble Learning",
+    "type": "concept",
+    "parentId": "machine-learning",
+    "order": 13,
+    "summary": "Combining many models: bagging (Random Forest) and boosting (XGBoost, CatBoost, LightGBM).",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "model-evaluation",
+    "title": "Model Evaluation",
+    "type": "category",
+    "parentId": "machine-learning",
+    "order": 14,
+    "summary": "How to judge a model: classification, regression and clustering metrics.",
+    "tags": [
+      "evaluation"
+    ]
+  },
+  {
+    "id": "classification-evaluation",
+    "title": "Classification Evaluation",
+    "type": "category",
+    "parentId": "model-evaluation",
+    "order": 1,
+    "summary": "Judging a classifier: threshold, confusion matrix, precision / recall / F1 / accuracy, log loss, ROC AUC, PR curve.",
+    "tags": [
+      "evaluation",
+      "classification"
+    ]
+  },
+  {
+    "id": "classification-threshold",
+    "title": "Classification Threshold (Operating Point)",
+    "type": "concept",
+    "parentId": "classification-evaluation",
+    "order": 1,
+    "summary": "A classifier gives a probability for each class; the threshold (0 to 1) decides the output label.",
+    "tags": [
+      "evaluation",
+      "classification"
+    ]
+  },
+  {
+    "id": "confusion-matrix",
+    "title": "Confusion Matrix",
+    "type": "metric",
+    "parentId": "classification-evaluation",
+    "order": 2,
+    "summary": "Table of actual vs predicted labels: true/false positives and negatives.",
+    "tags": [
+      "evaluation",
+      "classification"
+    ]
+  },
+  {
+    "id": "classification-metrics",
+    "title": "Precision, Recall, F1 Score and Accuracy",
+    "type": "metric",
+    "parentId": "classification-evaluation",
+    "order": 3,
+    "summary": "Recall = TP/(TP+FN), Precision = TP/(TP+FP), F1 = harmonic balance of both, Accuracy = (TP+TN)/total.",
+    "tags": [
+      "evaluation",
+      "classification"
+    ]
+  },
+  {
+    "id": "classification-report",
+    "title": "Classification Report (Support, Macro and Weighted Average)",
+    "type": "metric",
+    "parentId": "classification-evaluation",
+    "order": 4,
+    "summary": "scikit-learn's summary table: precision, recall, F1 and support per class, plus macro and weighted averages.",
+    "tags": [
+      "evaluation",
+      "classification",
+      "python"
+    ]
+  },
+  {
+    "id": "log-loss",
+    "title": "Log Loss (Cross-Entropy)",
+    "type": "metric",
+    "parentId": "classification-evaluation",
+    "order": 5,
+    "summary": "How well the predicted probabilities match the actual labels: the average of the negative log of the corrected probabilities.",
+    "tags": [
+      "evaluation",
+      "classification"
+    ]
+  },
+  {
+    "id": "roc-auc",
+    "title": "ROC Curve and AUC",
+    "type": "metric",
+    "parentId": "classification-evaluation",
+    "order": 6,
+    "summary": "TPR vs FPR over many thresholds; AUC = 1 is the best; use it when the dataset is balanced.",
+    "tags": [
+      "evaluation",
+      "classification"
+    ]
+  },
+  {
+    "id": "precision-recall-curve",
+    "title": "Precision-Recall Curve and Average Precision",
+    "type": "metric",
+    "parentId": "classification-evaluation",
+    "order": 7,
+    "summary": "Precision vs recall over many thresholds; use it when the dataset is imbalanced or the classifier is non-steady.",
+    "tags": [
+      "evaluation",
+      "classification"
+    ]
+  },
+  {
+    "id": "regression-evaluation",
+    "title": "Regression Evaluation",
+    "type": "concept",
+    "parentId": "model-evaluation",
+    "order": 2,
+    "summary": "A regressor gives a number: judged with MAE, RMSE and R-squared (not for time series).",
+    "tags": [
+      "evaluation",
+      "regression"
+    ]
+  },
+  {
+    "id": "clustering-comparison-metrics",
+    "title": "Comparing Clusterings: MI, ARI, Homogeneity, Completeness, V-measure",
+    "type": "metric",
+    "parentId": "clustering-evaluation",
+    "order": 3,
+    "summary": "Measures that compare two clusterings, or a clustering with the true labels.",
+    "tags": [
+      "unsupervised",
+      "evaluation"
+    ]
+  },
+  {
+    "id": "heart-disease-classification-practice",
+    "title": "Practice: Heart Disease Classification",
+    "type": "concept",
+    "parentId": "case-studies",
+    "order": 3,
+    "summary": "Logistic regression on the cleaned heart disease data (target V58) with a classification report, and the next models to try.",
+    "tags": [
+      "case-study",
+      "python",
+      "classification"
+    ]
   }
 ]

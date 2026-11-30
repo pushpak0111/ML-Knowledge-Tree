@@ -59,3 +59,6 @@ Finger print scanner · Share market analysis · Iris scanner · Number plate de
 - Tooling: [[pandas-basics]]
 
 - Tree-based model: [[decision-tree]] (under [[classification]])
+
+- Judging models: [[model-evaluation]]
+- Combining models: [[ensemble-learning]]

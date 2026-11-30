@@ -19,3 +19,5 @@ source: Day 2 notes
 - [[silhouette-coefficient]]
 - [[wcss]]
 - Extra: Davies-Bouldin score and Calinski-Harabasz score (named in your slide only).
+
+More ways to compare clusterings: [[clustering-comparison-metrics]]. Supervised metrics are under [[model-evaluation]].

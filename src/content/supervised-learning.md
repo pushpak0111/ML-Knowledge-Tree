@@ -45,3 +45,5 @@ Your file `Employee_attrition.csv` follows this idea: 1,470 rows × 35 columns, 
 [[unsupervised-learning]] needs no labels. Both can be improved with [[improving-model-performance]].
 
 Tree-based method (classification and regression): [[decision-tree]].
+
+Basic supervised models: [[logistic-regression]], [[naive-bayes]], [[svm]], [[knn]], [[decision-tree]]. Judging them: [[model-evaluation]].

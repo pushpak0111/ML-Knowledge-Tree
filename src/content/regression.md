@@ -23,3 +23,5 @@ Linear Regression, Multivariate Regression, Decision Tree and many other regress
 [[classification]] predicts a label instead. [[forecasting]] can be seen as a regression task.
 
 A tree-based method for regression: [[cart-regression]] (part of [[decision-tree]]).
+
+Regression models listed in your Day 5 slides: Linear Regression, Multiple Linear Regression, Polynomial Regression, LASSO and RIDGE (pages will come when you upload those notes). How to judge a regressor: [[regression-evaluation]].

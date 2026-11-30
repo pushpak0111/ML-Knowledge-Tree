@@ -51,3 +51,6 @@ flowchart TD
 - Settings: [[dt-parameters]]
 - Controlling overfitting: [[pruning]], [[overfitting]]
 - Good and bad points: [[dt-advantages-disadvantages]]
+
+## Does a decision tree support non-linear boundaries? Why?
+Yes. The same feature can repeat in different nodes, so the tree cuts the data into many small parts and the combined boundary becomes non-linear ([[cart]]). A single logistic regression line cannot do this ([[logistic-regression]]).
