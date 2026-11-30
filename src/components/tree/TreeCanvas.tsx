@@ -150,7 +150,7 @@ function TreeFlow({ nodes, onOpenNotes, dimmedByReading = false }: TreeCanvasPro
         onClick={toggleTheme}
         aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
         title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-        className="md:hidden absolute top-3 right-3 z-10 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] cursor-pointer"
+        className="min-[800px]:hidden absolute top-3 right-3 z-10 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] cursor-pointer"
       >
         {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />}
       </button>

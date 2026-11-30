@@ -11,6 +11,28 @@ import { TYPE_STYLE } from '../tree/typeStyle';
 import type { ParsedNote, TreeNode } from '../../types/knowledge';
 
 const FONT_SIZE_KEY = 'ml-knowledge-tree-font-size';
+const NOTES_WIDTH_KEY = 'ml-knowledge-tree-notes-width';
+const MIN_NOTES_WIDTH = 300;
+const MAX_NOTES_RATIO = 0.65;
+
+function clampNotesWidth(raw: number): number {
+  const maxW = Math.max(MIN_NOTES_WIDTH, Math.floor(window.innerWidth * MAX_NOTES_RATIO));
+  return Math.min(maxW, Math.max(MIN_NOTES_WIDTH, raw));
+}
+
+function getInitialNotesWidth(): number | null {
+  try {
+    const saved = window.localStorage.getItem(NOTES_WIDTH_KEY);
+    if (!saved) return null;
+    const parsed = Number(saved);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return clampNotesWidth(parsed);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 function getInitialFontSize(): FontSizeKey {
   try {
@@ -26,6 +48,8 @@ type NotesPanelProps = {
   nodes: TreeNode[];
   notes: Map<string, ParsedNote>;
   mobileOpen: boolean;
+  collapsed: boolean;
+  onCollapse: () => void;
   onClose: () => void;
   focusMode: boolean;
   onToggleFocus: () => void;
@@ -37,6 +61,8 @@ export function NotesPanel({
   nodes,
   notes,
   mobileOpen,
+  collapsed,
+  onCollapse,
   onClose,
   focusMode,
   onToggleFocus,
@@ -52,7 +78,7 @@ export function NotesPanel({
   const summaries = useMemo(() => new Map(nodes.map((item) => [item.id, item.summary])), [nodes]);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const [panelWidth, setPanelWidth] = useState<number | null>(null);
+  const [panelWidth, setPanelWidth] = useState<number | null>(getInitialNotesWidth);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [tocOpen, setTocOpen] = useState(true);
   const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
@@ -119,11 +145,11 @@ export function NotesPanel({
     const prevCursor = document.body.style.cursor;
     document.body.style.userSelect = 'none';
     document.body.style.cursor = 'col-resize';
+    let latestWidth: number | null = null;
 
     const onMove = (moveEvent: PointerEvent) => {
-      const minW = 320;
-      const maxW = Math.max(minW, Math.floor(window.innerWidth * 0.6));
-      const next = Math.min(maxW, Math.max(minW, window.innerWidth - moveEvent.clientX));
+      const next = clampNotesWidth(window.innerWidth - moveEvent.clientX);
+      latestWidth = next;
       setPanelWidth(next);
     };
 
@@ -132,10 +158,26 @@ export function NotesPanel({
       document.body.style.cursor = prevCursor;
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      if (latestWidth !== null) {
+        try {
+          window.localStorage.setItem(NOTES_WIDTH_KEY, String(latestWidth));
+        } catch {
+          // Ignore storage errors
+        }
+      }
     };
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+  }
+
+  function resetWidth() {
+    setPanelWidth(null);
+    try {
+      window.localStorage.removeItem(NOTES_WIDTH_KEY);
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   // Sync URL-driven selection into store history
@@ -275,33 +317,49 @@ export function NotesPanel({
 
   const panelSizeClass = focusMode
     ? 'w-full'
-    : 'md:static md:w-[var(--notes-w)] md:min-w-[320px] md:max-w-[60vw] md:shrink-0';
+    : collapsed
+    ? 'min-[800px]:hidden'
+    : 'min-[800px]:static min-[800px]:w-[var(--notes-w)] min-[800px]:min-w-[300px] min-[800px]:max-w-[65vw] min-[800px]:shrink-0';
 
   return (
     <>
       <aside
         style={
-          focusMode
+          focusMode || collapsed
             ? undefined
-            : ({ '--notes-w': panelWidth !== null ? `${panelWidth}px` : '40vw' } as React.CSSProperties)
+            : ({ '--notes-w': panelWidth !== null ? `${panelWidth}px` : '32vw' } as React.CSSProperties)
         }
         className={`relative flex h-full flex-col border-l border-[var(--border)] bg-[var(--surface)] text-[var(--text)] ${panelSizeClass} ${
-          mobileOpen || focusMode ? 'fixed inset-0 z-20 md:static' : 'max-md:hidden'
+          mobileOpen || focusMode ? 'fixed inset-0 z-20 min-[800px]:static' : 'max-[799px]:hidden'
         }`}
       >
-        {/* Left-edge drag handle for resizing on desktop (hidden in focus mode) */}
-        {!focusMode && (
+        {/* Left-edge drag handle + collapse chevron on desktop (>= 800px, hidden in focus mode) */}
+        {!focusMode && !collapsed && (
           <div
             role="separator"
             aria-orientation="vertical"
             aria-label="Resize notes panel"
+            title="Drag to resize · Double-click to reset width"
             onPointerDown={startResize}
-            className="hidden md:block absolute inset-y-0 -left-0.5 z-10 w-1.5 cursor-col-resize transition-colors hover:bg-[var(--accent)]/40 active:bg-[var(--accent)]/60"
-          />
+            onDoubleClick={resetWidth}
+            className="hidden min-[800px]:flex absolute inset-y-0 -left-[3px] z-10 w-[6px] cursor-col-resize items-center justify-center transition-colors hover:bg-[var(--accent)]/40 active:bg-[var(--accent)]/60"
+          >
+            <button
+              type="button"
+              aria-label="Collapse notes panel"
+              title="Collapse notes panel"
+              onPointerDown={(e) => e.stopPropagation()}
+              onDoubleClick={(e) => e.stopPropagation()}
+              onClick={onCollapse}
+              className="flex h-8 w-5 -translate-x-1 items-center justify-center rounded-l-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] shadow-sm transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] cursor-pointer"
+            >
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          </div>
         )}
 
         {/* Mobile header */}
-        <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3 md:hidden">
+        <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3 min-[800px]:hidden">
           <p className="text-sm font-medium text-[var(--text)]">Notes</p>
           <button
             type="button"
