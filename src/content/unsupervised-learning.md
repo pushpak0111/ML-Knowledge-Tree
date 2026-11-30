@@ -3,7 +3,7 @@ id: unsupervised-learning
 title: "Unsupervised Learning"
 type: category
 prerequisites: []
-related: ["supervised-learning", "clustering", "association-rule-learning", "outlier-detection"]
+related: ["supervised-learning", "clustering", "association-rule-learning", "outlier-detection", "dimensionality-reduction"]
 alsoRelevantTo: []
 source: Day 1 notes
 ---
@@ -49,3 +49,6 @@ custid · date · location · total_bill
 - Data is provided with **no labels / expert (human) opinion**.
 - Similar patterns are grouped together; non-regular / **outlier** patterns are identified.
 - A row is also called a **sample**, a **datapoint** or a **vector**.
+
+## Day 3 addition
+Unsupervised learning also covers [[dimensionality-reduction]] ([[pca]], [[kernel-pca]]).

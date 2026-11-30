@@ -26,3 +26,5 @@ sc = StandardScaler()
 df_ohe.loc[:, cont_columns] = sc.fit_transform(df_ohe.loc[:, cont_columns])
 ```
 Compare [[min-max-scaler]] and [[robust-scaler]]. Part of [[feature-scaling]].
+
+The same z-score is used to find outliers: [[z-score-method]].

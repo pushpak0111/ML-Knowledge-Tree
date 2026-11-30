@@ -71,3 +71,5 @@ Split logic: [[random-split]]. Evaluation: [[silhouette-coefficient]].
 - How to choose K (elbow method): [[choosing-k]]
 - Fixed random results: [[random-state]]
 - The 4 scikit-learn steps (import, instance, fit, predict): [[sklearn-workflow]]
+
+Worked example: [[ev-charging-case-study]].

@@ -42,3 +42,7 @@ flowchart TB
 
 ## Practice dataset
 `Employee_attrition.csv` (1,470 rows × 35 columns), used in your notebook `Preprocessing_steps.ipynb`. The Heart disease dataset tasks are in [[heart-disease-pandas-practice]].
+
+See also: the exploration checklist in [[eda]] and a full run in [[ev-charging-case-study]].
+
+The code pattern for any preprocessing step: [[sklearn-preprocessing-steps]].

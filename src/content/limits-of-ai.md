@@ -25,3 +25,10 @@ Generating complex reports with cause and effect · Understanding meaning of ima
 - **Data sources:** reliance on a single source.
 - Also see [[adversarial-attacks]]; your slide "AI needs regulation!" is picture-only.
 - "Basically it's a DUMB machine!!"
+
+## Three facts about models (from your handwritten notes)
+1. **Every model never gives 100% efficiency.**
+2. **Whenever there is a tie, the value is chosen by the model randomly** (see [[random-state]]).
+3. **Every model is best in its own domain.**
+
+See also [[overfitting]].

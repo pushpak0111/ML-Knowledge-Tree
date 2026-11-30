@@ -47,7 +47,7 @@
   {
     "id": "classification",
     "title": "Classification",
-    "type": "concept",
+    "type": "category",
     "parentId": "supervised-learning",
     "order": 2,
     "summary": "Supervised task that predicts a label / class.",
@@ -132,7 +132,7 @@
   {
     "id": "outlier-detection",
     "title": "Outlier Detection",
-    "type": "concept",
+    "type": "category",
     "parentId": "unsupervised-learning",
     "order": 3,
     "summary": "Finding extreme or unusual values in data, e.g. fraud detection.",
@@ -756,6 +756,450 @@
       "unsupervised",
       "clustering",
       "example"
+    ]
+  },
+  {
+    "id": "eda",
+    "title": "Exploratory Data Analysis (EDA)",
+    "type": "concept",
+    "parentId": "machine-learning",
+    "order": 11,
+    "summary": "Step-by-step first look at a dataset: structure, types, missing values, outliers, correlations and PCA.",
+    "tags": [
+      "eda",
+      "workflow"
+    ]
+  },
+  {
+    "id": "z-score-method",
+    "title": "Z-Score Method (Outliers)",
+    "type": "technique",
+    "parentId": "outlier-detection",
+    "order": 1,
+    "summary": "Standardize the data; values below -3 or above +3 are outliers, imputed by -3 / +3.",
+    "tags": [
+      "outliers",
+      "statistics"
+    ]
+  },
+  {
+    "id": "iqr-method",
+    "title": "IQR Method (Outliers)",
+    "type": "technique",
+    "parentId": "outlier-detection",
+    "order": 2,
+    "summary": "Box-plot based limits: values outside Q1 - 1.5·IQR and Q3 + 1.5·IQR are outliers, imputed to those limits.",
+    "tags": [
+      "outliers",
+      "statistics"
+    ]
+  },
+  {
+    "id": "dimensionality-reduction",
+    "title": "Dimensionality Reduction",
+    "type": "category",
+    "parentId": "unsupervised-learning",
+    "order": 4,
+    "summary": "Reducing the number of columns while keeping the important information; includes PCA and Kernel PCA.",
+    "tags": [
+      "unsupervised",
+      "dimensionality-reduction"
+    ]
+  },
+  {
+    "id": "pca",
+    "title": "PCA (Principal Component Analysis)",
+    "type": "algorithm",
+    "parentId": "dimensionality-reduction",
+    "order": 1,
+    "summary": "Unsupervised method that extracts linear components in order of the variance they explain.",
+    "tags": [
+      "unsupervised",
+      "dimensionality-reduction",
+      "algorithm"
+    ]
+  },
+  {
+    "id": "choosing-pca-components",
+    "title": "Choosing the Number of PCA Components",
+    "type": "technique",
+    "parentId": "pca",
+    "order": 1,
+    "summary": "Look at explained variance ratios, or pass n_components=0.95 to keep 95% of the variance automatically.",
+    "tags": [
+      "dimensionality-reduction"
+    ]
+  },
+  {
+    "id": "kernel-pca",
+    "title": "Kernel PCA",
+    "type": "algorithm",
+    "parentId": "dimensionality-reduction",
+    "order": 2,
+    "summary": "Extension of PCA for non-linear data using the kernel trick and a kernel matrix.",
+    "tags": [
+      "unsupervised",
+      "dimensionality-reduction",
+      "algorithm"
+    ]
+  },
+  {
+    "id": "kernel-trick",
+    "title": "Kernel Trick",
+    "type": "concept",
+    "parentId": "kernel-pca",
+    "order": 1,
+    "summary": "Work with similarities (dot products) between points instead of computing coordinates in a higher dimension.",
+    "tags": [
+      "dimensionality-reduction"
+    ]
+  },
+  {
+    "id": "kernel-functions",
+    "title": "Kernel Functions",
+    "type": "technique",
+    "parentId": "kernel-pca",
+    "order": 2,
+    "summary": "Linear, polynomial, RBF, sigmoid and cosine kernels, and which to choose for which data.",
+    "tags": [
+      "dimensionality-reduction",
+      "kernels"
+    ]
+  },
+  {
+    "id": "case-studies",
+    "title": "Case Studies",
+    "type": "category",
+    "parentId": "machine-learning",
+    "order": 12,
+    "summary": "Worked examples that combine many topics on a real dataset.",
+    "tags": [
+      "case-study"
+    ]
+  },
+  {
+    "id": "ev-charging-case-study",
+    "title": "Case Study: EV Charging Patterns",
+    "type": "concept",
+    "parentId": "case-studies",
+    "order": 1,
+    "summary": "End-to-end example: preprocessing, outliers, DBSCAN, K-means and PCA on the EV charging dataset.",
+    "tags": [
+      "case-study",
+      "python"
+    ]
+  },
+  {
+    "id": "quantiles",
+    "title": "Quantiles and Quartiles",
+    "type": "concept",
+    "parentId": "iqr-method",
+    "order": 1,
+    "summary": "Quantiles divide ordered data into equal parts; quartiles (Q1, Q2, Q3) divide it into 4 parts.",
+    "tags": [
+      "statistics"
+    ]
+  },
+  {
+    "id": "curse-of-dimensionality",
+    "title": "Curse of Dimensionality",
+    "type": "concept",
+    "parentId": "dimensionality-reduction",
+    "order": 3,
+    "summary": "Problems caused by having a very high number of dimensions (columns); the solution is feature selection.",
+    "tags": [
+      "dimensionality-reduction"
+    ]
+  },
+  {
+    "id": "feature-selection",
+    "title": "Feature Selection / Feature Reduction",
+    "type": "category",
+    "parentId": "ml-model-building-flow",
+    "order": 3,
+    "summary": "Selecting the important features from the data to cut computation cost and raise performance.",
+    "tags": [
+      "preprocessing",
+      "dimensionality-reduction"
+    ]
+  },
+  {
+    "id": "sklearn-preprocessing-steps",
+    "title": "4 Steps of Any Preprocessing (scikit-learn)",
+    "type": "technique",
+    "parentId": "data-preprocessing",
+    "order": 8,
+    "summary": "Import, initialize, fit(), transform(): the same four steps for StandardScaler, PCA and other preprocessors.",
+    "tags": [
+      "python",
+      "preprocessing"
+    ]
+  },
+  {
+    "id": "decision-tree",
+    "title": "Decision Tree",
+    "type": "algorithm",
+    "parentId": "classification",
+    "order": 1,
+    "summary": "Supervised, human-like decision making by asking a series of feature conditions; for classification and regression.",
+    "tags": [
+      "supervised",
+      "tree",
+      "algorithm"
+    ]
+  },
+  {
+    "id": "dt-terminology",
+    "title": "Decision Tree Terminology",
+    "type": "concept",
+    "parentId": "decision-tree",
+    "order": 1,
+    "summary": "Root, splitting, decision node, leaf, pruning, branch, parent and child.",
+    "tags": [
+      "tree"
+    ]
+  },
+  {
+    "id": "cart",
+    "title": "CART (Classification And Regression Trees)",
+    "type": "algorithm",
+    "parentId": "decision-tree",
+    "order": 2,
+    "summary": "Builds a binary tree by recursive binary splitting, picking at each step the split with the lowest cost.",
+    "tags": [
+      "supervised",
+      "tree",
+      "algorithm"
+    ]
+  },
+  {
+    "id": "cart-classification",
+    "title": "CART for Classification",
+    "type": "technique",
+    "parentId": "cart",
+    "order": 1,
+    "summary": "Leaf nodes hold the predicted class; binary and multi-class work directly; split cost is Gini or entropy.",
+    "tags": [
+      "supervised",
+      "tree"
+    ]
+  },
+  {
+    "id": "gini-index",
+    "title": "Gini Index (Gini Impurity)",
+    "type": "metric",
+    "parentId": "cart",
+    "order": 2,
+    "summary": "Impurity measure 1 − Σp²: 0 when a part is pure, 0.5 at most for two classes; lower is a better split.",
+    "tags": [
+      "supervised",
+      "tree",
+      "metric"
+    ]
+  },
+  {
+    "id": "entropy",
+    "title": "Entropy (Information Gain)",
+    "type": "metric",
+    "parentId": "cart",
+    "order": 3,
+    "summary": "Impurity measure −Σp·log₂p (0 to 1); the split with the highest information gain (lowest entropy) is chosen.",
+    "tags": [
+      "supervised",
+      "tree",
+      "metric"
+    ]
+  },
+  {
+    "id": "cart-regression",
+    "title": "CART for Regression",
+    "type": "technique",
+    "parentId": "cart",
+    "order": 4,
+    "summary": "Leaf nodes hold the mean of the target; splits are chosen to reduce the variance (error) of the target.",
+    "tags": [
+      "supervised",
+      "tree"
+    ]
+  },
+  {
+    "id": "dt-parameters",
+    "title": "Decision Tree Parameters (scikit-learn)",
+    "type": "category",
+    "parentId": "decision-tree",
+    "order": 3,
+    "summary": "The settings of a scikit-learn decision tree: criterion, min_samples_leaf, max_features, splitter, max_depth, ccp_alpha, class_weight.",
+    "tags": [
+      "tree",
+      "python",
+      "tuning"
+    ]
+  },
+  {
+    "id": "dt-criterion",
+    "title": "criterion (Criteria for Split)",
+    "type": "technique",
+    "parentId": "dt-parameters",
+    "order": 1,
+    "summary": "Gini index or entropy: how the quality of a split is measured.",
+    "tags": [
+      "tree",
+      "tuning"
+    ]
+  },
+  {
+    "id": "dt-min-samples-leaf",
+    "title": "min_samples_leaf",
+    "type": "technique",
+    "parentId": "dt-parameters",
+    "order": 2,
+    "summary": "Split only if enough samples are in the branch; controls overfitting.",
+    "tags": [
+      "tree",
+      "tuning"
+    ]
+  },
+  {
+    "id": "dt-max-features",
+    "title": "max_features",
+    "type": "technique",
+    "parentId": "dt-parameters",
+    "order": 3,
+    "summary": "How many features are considered when looking for the best split.",
+    "tags": [
+      "tree",
+      "tuning"
+    ]
+  },
+  {
+    "id": "dt-splitter",
+    "title": "splitter",
+    "type": "technique",
+    "parentId": "dt-parameters",
+    "order": 4,
+    "summary": "The way to search a feature and its split value at every node: best split (default) or random split.",
+    "tags": [
+      "tree",
+      "tuning"
+    ]
+  },
+  {
+    "id": "dt-max-depth",
+    "title": "max_depth",
+    "type": "technique",
+    "parentId": "dt-parameters",
+    "order": 5,
+    "summary": "Allowed depth of the tree; controls overfitting and helps in pruning.",
+    "tags": [
+      "tree",
+      "tuning"
+    ]
+  },
+  {
+    "id": "dt-ccp-alpha",
+    "title": "ccp_alpha (Cost Complexity Pruning)",
+    "type": "technique",
+    "parentId": "dt-parameters",
+    "order": 6,
+    "summary": "Pruning parameter: a greater value of ccp_alpha means more pruning.",
+    "tags": [
+      "tree",
+      "tuning"
+    ]
+  },
+  {
+    "id": "dt-class-weight",
+    "title": "class_weight",
+    "type": "technique",
+    "parentId": "dt-parameters",
+    "order": 7,
+    "summary": "Weight of each class: none, balanced or a dict; used to balance imbalanced data.",
+    "tags": [
+      "tree",
+      "tuning"
+    ]
+  },
+  {
+    "id": "pruning",
+    "title": "Pruning in Decision Trees",
+    "type": "technique",
+    "parentId": "decision-tree",
+    "order": 4,
+    "summary": "Regularization of a tree: pre-pruning (max_depth, min_samples_leaf) and post-pruning (ccp_alpha).",
+    "tags": [
+      "tree",
+      "regularization"
+    ]
+  },
+  {
+    "id": "dt-advantages-disadvantages",
+    "title": "Decision Tree: Advantages and Disadvantages",
+    "type": "concept",
+    "parentId": "decision-tree",
+    "order": 5,
+    "summary": "Easy and no scaling needed, but easy to overfit and cannot predict outside the training range.",
+    "tags": [
+      "tree"
+    ]
+  },
+  {
+    "id": "overfitting",
+    "title": "Overfitting",
+    "type": "concept",
+    "parentId": "improving-model-performance",
+    "order": 1,
+    "summary": "The model does very well on training data but worse on test data, so it cannot generalise to new data.",
+    "tags": [
+      "generalization"
+    ]
+  },
+  {
+    "id": "select-from-model",
+    "title": "Select From Model",
+    "type": "technique",
+    "parentId": "feature-selection",
+    "order": 1,
+    "summary": "Train a supervised model, read its feature importances, and keep the top features by threshold or count.",
+    "tags": [
+      "feature-selection",
+      "supervised"
+    ]
+  },
+  {
+    "id": "rfe",
+    "title": "RFE (Recursive Feature Elimination)",
+    "type": "technique",
+    "parentId": "feature-selection",
+    "order": 2,
+    "summary": "Repeatedly drop features one by one and keep those that matter; selected features get rank 1.",
+    "tags": [
+      "feature-selection",
+      "supervised"
+    ]
+  },
+  {
+    "id": "regularization-feature-selection",
+    "title": "Regularization Based Feature Selection",
+    "type": "technique",
+    "parentId": "feature-selection",
+    "order": 3,
+    "summary": "Use L1 or L2 penalties of linear models (Linear SVM, Logistic Regression, LASSO, Ridge, ElasticNet) to pick features.",
+    "tags": [
+      "feature-selection",
+      "supervised"
+    ]
+  },
+  {
+    "id": "bank-churners-feature-selection",
+    "title": "Case Study: Bank Churners Feature Selection",
+    "type": "concept",
+    "parentId": "case-studies",
+    "order": 2,
+    "summary": "Prepare the bank churners data, then pick features with a decision tree and RFE; plus an employee attrition exercise.",
+    "tags": [
+      "case-study",
+      "python",
+      "feature-selection"
     ]
   }
 ]

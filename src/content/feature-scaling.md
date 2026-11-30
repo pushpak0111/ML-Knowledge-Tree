@@ -24,3 +24,6 @@ Why: columns live on very different scales. Your example: **Age 0–100** and **
 - [[dbscan]]: your slide says the data should be standardized or scaled so that parameters are easier to tune.
 - Distance-based methods such as [[k-means]] (see the note there).
 - Apply the scaler learned on training data to test data: [[test-data-preprocessing]].
+
+## Used by PCA
+[[pca]] assumes the data is standardized. Standardized values also drive the [[z-score-method]] for outliers.

@@ -14,3 +14,6 @@ source: Day 1 notes
 - Add **complex features / columns / variables**.
 
 Applies to [[supervised-learning]] and [[unsupervised-learning]].
+
+## Overfitting
+See [[overfitting]] (the biggest problem in decision trees, with its solutions).

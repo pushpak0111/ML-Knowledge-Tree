@@ -49,3 +49,5 @@ flowchart TD
 
 ## K-means vs DBSCAN
 Your slide 21 compares the two on data shapes (complex / simple, with / without outliers) using a picture from scikit-learn; the text of that table is not readable from the file. Compare with [[k-means]].
+
+Worked example with standardized data: [[ev-charging-case-study]].

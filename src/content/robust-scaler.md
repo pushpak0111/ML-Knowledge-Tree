@@ -19,3 +19,5 @@ rb = RobustScaler()
 X_train_scaled = rb.fit_transform(X_train)
 ```
 Compare [[min-max-scaler]]. Part of [[feature-scaling]].
+
+IQR is explained in [[iqr-method]].

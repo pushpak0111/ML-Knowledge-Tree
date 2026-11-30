@@ -3,7 +3,7 @@ id: machine-learning
 title: "Machine Learning"
 type: category
 prerequisites: []
-related: ["ai-vs-ml-vs-dl", "supervised-learning", "unsupervised-learning", "reinforcement-learning", "data-preprocessing"]
+related: ["ai-vs-ml-vs-dl", "supervised-learning", "unsupervised-learning", "reinforcement-learning", "data-preprocessing", "eda", "case-studies"]
 alsoRelevantTo: []
 source: Day 1 notes
 ---
@@ -52,6 +52,10 @@ Finger print scanner · Share market analysis · Iris scanner · Number plate de
 - Types of learning: [[supervised-learning]], [[unsupervised-learning]], [[reinforcement-learning]]
 - How a model is built: [[ml-model-building-flow]]
 - Preparing data: [[data-preprocessing]]
+- Understanding data first: [[eda]]
+- Worked examples: [[case-studies]]
 - Planning a project: [[how-to-approach-an-ml-project]]
 - Reality check: [[limits-of-ai]]
 - Tooling: [[pandas-basics]]
+
+- Tree-based model: [[decision-tree]] (under [[classification]])

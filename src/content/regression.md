@@ -21,3 +21,5 @@ Linear Regression, Multivariate Regression, Decision Tree and many other regress
 
 ## Related
 [[classification]] predicts a label instead. [[forecasting]] can be seen as a regression task.
+
+A tree-based method for regression: [[cart-regression]] (part of [[decision-tree]]).

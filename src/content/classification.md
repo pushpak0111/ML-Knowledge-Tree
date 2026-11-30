@@ -1,9 +1,9 @@
 ---
 id: classification
 title: "Classification"
-type: concept
+type: category
 prerequisites: []
-related: ["regression"]
+related: ["regression", "decision-tree"]
 alsoRelevantTo: []
 source: Day 1 notes
 ---
@@ -23,3 +23,6 @@ Naive Bayes, SVM, Decision Tree and many other methods.
 
 ## Related
 [[regression]] predicts a number instead.
+
+## Algorithms
+- [[decision-tree]] (Day 4)
