@@ -22,11 +22,16 @@ const nodeTypes = { topic: TopicNode };
 type TreeCanvasProps = {
   nodes: TreeNode[];
   onOpenNotes: () => void;
+  dimmedByReading?: boolean;
 };
 
 export function TreeCanvas(props: TreeCanvasProps) {
   return (
-    <div className="relative h-full min-w-0 flex-1 bg-[var(--bg)]">
+    <div
+      className={`relative h-full min-w-0 flex-1 bg-[var(--bg)] transition-opacity duration-200 ${
+        props.dimmedByReading ? 'opacity-60' : 'opacity-100'
+      }`}
+    >
       <ReactFlowProvider>
         <TreeFlow {...props} />
       </ReactFlowProvider>
@@ -34,7 +39,11 @@ export function TreeCanvas(props: TreeCanvasProps) {
   );
 }
 
-function TreeFlow({ nodes, onOpenNotes }: TreeCanvasProps) {
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+function TreeFlow({ nodes, onOpenNotes, dimmedByReading = false }: TreeCanvasProps) {
   const navigate = useNavigate();
   const { nodeId } = useParams();
   const { fitView, setCenter } = useReactFlow();
@@ -55,19 +64,31 @@ function TreeFlow({ nodes, onOpenNotes }: TreeCanvasProps) {
   const { childrenOf } = useMemo(() => indexTree(nodes), [nodes]);
   const [typeFilter, setTypeFilter] = useState<NodeType | null>(null);
 
+  const activePathIds = useMemo(() => {
+    if (!nodeId) return new Set<string>();
+    return new Set([...ancestorIds(nodes, nodeId), nodeId]);
+  }, [nodes, nodeId]);
+
   const flow = useMemo(() => {
     const visible = visibleNodes(nodes, expanded);
-    const drafts: TopicFlowNode[] = visible.map((node) =>
-      toFlowNode(node, {
+    const drafts: TopicFlowNode[] = visible.map((node) => {
+      const filteredOut = typeFilter !== null && node.type !== typeFilter;
+      const readingDimmed = dimmedByReading && activePathIds.size > 0 && !activePathIds.has(node.id);
+      return toFlowNode(node, {
         hasChildren: (childrenOf.get(node.id)?.length ?? 0) > 0,
         expanded: expanded.has(node.id),
         active: node.id === nodeId,
-        dimmed: typeFilter !== null && node.type !== typeFilter,
-      }),
-    );
-    const edges: Edge[] = toFlowEdges(edgesForVisible(visible));
+        dimmed: filteredOut || readingDimmed,
+      });
+    });
+    const edges: Edge[] = toFlowEdges(edgesForVisible(visible)).map((edge) => {
+      const onPath = activePathIds.has(edge.source) && activePathIds.has(edge.target);
+      return dimmedByReading && activePathIds.size > 0 && !onPath
+        ? { ...edge, style: { ...edge.style, opacity: 0.2 } }
+        : edge;
+    });
     return { nodes: layoutTopics(drafts, edges), edges, visibleKey: visible.map((node) => node.id).join('|') };
-  }, [nodes, expanded, childrenOf, nodeId, typeFilter]);
+  }, [nodes, expanded, childrenOf, nodeId, typeFilter, dimmedByReading, activePathIds]);
 
   // Centre on selected node at zoom ~1.1 after layout (not fit-to-all)
   const prevSelectedRef = useRef<string | null>(null);
@@ -78,7 +99,10 @@ function TreeFlow({ nodes, onOpenNotes }: TreeCanvasProps) {
       const target = flow.nodes.find((n) => n.id === nodeId);
       if (!target) return;
       const { x, y } = target.position;
-      void setCenterRef.current(x + NODE_WIDTH / 2, y + NODE_HEIGHT / 2, { zoom: 1.1, duration: 320 });
+      void setCenterRef.current(x + NODE_WIDTH / 2, y + NODE_HEIGHT / 2, {
+        zoom: 1.1,
+        duration: prefersReducedMotion() ? 0 : 320,
+      });
     }, 50);
     return () => window.clearTimeout(timer);
   }, [nodeId, flow.nodes]);
@@ -111,7 +135,9 @@ function TreeFlow({ nodes, onOpenNotes }: TreeCanvasProps) {
         </span>
         <button
           type="button"
-          onClick={() => void fitViewRef.current({ padding: 0.28, duration: 280 })}
+          onClick={() =>
+            void fitViewRef.current({ padding: 0.28, duration: prefersReducedMotion() ? 0 : 280 })
+          }
           className="rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-elevated)] cursor-pointer"
         >
           Fit view

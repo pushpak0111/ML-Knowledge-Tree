@@ -3,7 +3,7 @@
  * - GFM tables (zebra rows, sticky header)
  * - KaTeX math ($$ and $)
  * - Syntax-highlighted code blocks with language label + Copy button (rehype-highlight)
- * - Mermaid diagrams: lazy-loaded, follows Light/Dark theme
+ * - Mermaid diagrams: lazy-loaded, follows Light/Dark theme, clickable to zoom
  * - [[id]] and [[id|label]] wiki-links (via remarkWikiLinks plugin)
  * - "✦ Added by AI" blockquotes → purple tint + Info icon
  * - "⚠ Please check" blockquotes → amber tint + AlertTriangle icon
@@ -17,8 +17,21 @@ import rehypeHighlight from 'rehype-highlight';
 import 'katex/dist/katex.min.css';
 import { AlertTriangle, Info } from 'lucide-react';
 import { remarkWikiLinks } from '../../lib/remarkWikiLinks';
+import { slugifyHeading } from '../../lib/reading';
 import { useThemeStore, type Theme } from '../../store/useThemeStore';
 import type { Components } from 'react-markdown';
+
+export type ZoomMedia =
+  | { kind: 'image'; src: string; alt: string }
+  | { kind: 'svg'; svg: string };
+
+export type FontSizeKey = 'sm' | 'md' | 'lg';
+
+const FONT_SIZE_CLASS: Record<FontSizeKey, string> = {
+  sm: 'text-[15px]',
+  md: 'text-[17px]',
+  lg: 'text-[19px]',
+};
 
 type MarkdownRendererProps = {
   body: string;
@@ -28,6 +41,10 @@ type MarkdownRendererProps = {
   titles?: Map<string, string>;
   /** Summary map for hover previews: id → summary text */
   summaries?: Map<string, string>;
+  /** Body text size */
+  fontSize?: FontSizeKey;
+  /** Called when an image or Mermaid diagram is clicked for zoom */
+  onZoomMedia?: (media: ZoomMedia) => void;
 };
 
 // ── Mermaid theme loader ──────────────────────────────────────────────────
@@ -67,7 +84,15 @@ async function ensureMermaid(theme: Theme) {
   return mermaid;
 }
 
-function MermaidBlock({ code, theme }: { code: string; theme: Theme }) {
+function MermaidBlock({
+  code,
+  theme,
+  onZoomMedia,
+}: {
+  code: string;
+  theme: Theme;
+  onZoomMedia?: (media: ZoomMedia) => void;
+}) {
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -105,7 +130,21 @@ function MermaidBlock({ code, theme }: { code: string; theme: Theme }) {
 
   return (
     <div
-      className="my-5 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] p-4 text-center [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
+      role={svg && onZoomMedia ? 'button' : undefined}
+      tabIndex={svg && onZoomMedia ? 0 : undefined}
+      onClick={() => {
+        if (svg && onZoomMedia) onZoomMedia({ kind: 'svg', svg });
+      }}
+      onKeyDown={(e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && svg && onZoomMedia) {
+          e.preventDefault();
+          onZoomMedia({ kind: 'svg', svg });
+        }
+      }}
+      title={svg && onZoomMedia ? 'Click to enlarge diagram' : undefined}
+      className={`my-5 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] p-4 text-center [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full ${
+        svg && onZoomMedia ? 'cursor-zoom-in transition-colors hover:border-[var(--border-strong)]' : ''
+      }`}
       aria-label="Mermaid diagram"
       dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}
     />
@@ -156,21 +195,40 @@ function extractText(node: React.ReactNode): string {
 }
 
 // ── Main component ─────────────────────────────────────────────────────────
-export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: MarkdownRendererProps) {
+export function MarkdownRenderer({
+  body,
+  onWikiLink,
+  titles,
+  summaries,
+  fontSize = 'md',
+  onZoomMedia,
+}: MarkdownRendererProps) {
   const theme = useThemeStore((s) => s.theme);
-  // Strip frontmatter (--- ... ---) in case it slips through
   const content = body.replace(/^---[\s\S]*?---\s*\n?/, '');
+
+  // Track duplicate H2 slugs per render pass so IDs match extractH2Headings
+  const h2Counts = new Map<string, number>();
 
   const components: Components = {
     // ── Headings ──
     h1: ({ children }) => (
       <h1 className="mt-8 mb-3 text-2xl font-bold tracking-tight text-[var(--text)] first:mt-0">{children}</h1>
     ),
-    h2: ({ children }) => (
-      <h2 className="mt-9 mb-3 border-b border-[var(--border)] pb-1.5 text-xl font-bold tracking-tight text-[var(--text)]">
-        {children}
-      </h2>
-    ),
+    h2: ({ children }) => {
+      const text = extractText(children).trim();
+      const base = slugifyHeading(text) || 'section';
+      const seen = h2Counts.get(base) ?? 0;
+      h2Counts.set(base, seen + 1);
+      const id = seen === 0 ? base : `${base}-${seen}`;
+      return (
+        <h2
+          id={id}
+          className="mt-9 mb-3 scroll-mt-4 border-b border-[var(--border)] pb-1.5 text-xl font-bold tracking-tight text-[var(--text)]"
+        >
+          {children}
+        </h2>
+      );
+    },
     h3: ({ children }) => (
       <h3 className="mt-6 mb-2 text-[1.08rem] font-semibold text-[var(--text)]">{children}</h3>
     ),
@@ -251,13 +309,18 @@ export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: Markdo
     // ── Horizontal rule ──
     hr: () => <hr className="my-7 border-[var(--border)]" />,
 
-    // ── Images ──
+    // ── Images (clickable to zoom) ──
     img: ({ src, alt, title }) => (
       <img
         src={src}
         alt={alt ?? ''}
-        title={title}
-        className="my-5 mx-auto block max-w-full rounded-lg dark:bg-zinc-100 dark:p-2"
+        title={title ?? (onZoomMedia ? 'Click to enlarge image' : undefined)}
+        onClick={() => {
+          if (src && onZoomMedia) onZoomMedia({ kind: 'image', src, alt: alt ?? '' });
+        }}
+        className={`my-5 mx-auto block max-w-full rounded-lg dark:bg-zinc-100 dark:p-2 ${
+          onZoomMedia ? 'cursor-zoom-in' : ''
+        }`}
       />
     ),
 
@@ -285,7 +348,7 @@ export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: Markdo
       }
 
       if (lang === 'mermaid') {
-        return <MermaidBlock code={raw} theme={theme} />;
+        return <MermaidBlock code={raw} theme={theme} onZoomMedia={onZoomMedia} />;
       }
 
       return (
@@ -340,7 +403,7 @@ export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: Markdo
   };
 
   return (
-    <div className="prose-note max-w-[70ch] text-[17px] leading-[1.75] text-[var(--text)]">
+    <div className={`prose-note max-w-[70ch] ${FONT_SIZE_CLASS[fontSize]} leading-[1.75] text-[var(--text)]`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath, [remarkWikiLinks, { titles }]]}
         rehypePlugins={[

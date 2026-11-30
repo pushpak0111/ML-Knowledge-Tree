@@ -59,6 +59,15 @@ body,
   transition: transform 280ms ease;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .react-flow__node,
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 .react-flow__controls-button {
   background: var(--surface);
   border-bottom-color: var(--border);

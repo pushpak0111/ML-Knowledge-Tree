@@ -31,6 +31,8 @@ function KnowledgeShell({ nodes, notes }: ShellProps) {
   const collapseSubtreeOf = useKnowledgeStore((state) => state.collapseSubtreeOf);
   const { childrenOf } = indexTree(nodes);
   const [mobileNotes, setMobileNotes] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+  const [notesScrolled, setNotesScrolled] = useState(false);
 
   useEffect(() => {
     if (!nodeId) return;
@@ -38,7 +40,6 @@ function KnowledgeShell({ nodes, notes }: ShellProps) {
     reveal(ancestors);
 
     if (!keepBranchesOpen) {
-      // Collapse siblings at each level along the ancestor path
       const target = nodes.find((n) => n.id === nodeId);
       if (target?.parentId) {
         collapseSubtreeOf(
@@ -52,12 +53,22 @@ function KnowledgeShell({ nodes, notes }: ShellProps) {
 
   return (
     <div className="flex h-full min-h-0">
-      <TreeCanvas nodes={nodes} onOpenNotes={() => setMobileNotes(true)} />
+      {!focusMode && (
+        <TreeCanvas
+          nodes={nodes}
+          onOpenNotes={() => setMobileNotes(true)}
+          dimmedByReading={notesScrolled}
+        />
+      )}
       <NotesPanel
         nodes={nodes}
         notes={notes}
         mobileOpen={mobileNotes}
         onClose={() => setMobileNotes(false)}
+        focusMode={focusMode}
+        onToggleFocus={() => setFocusMode((v) => !v)}
+        onExitFocus={() => setFocusMode(false)}
+        onScrolledChange={setNotesScrolled}
       />
     </div>
   );
