@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ancestorIds, findRoot, indexTree, pathTo } from '../../lib/tree';
 import { buildBacklinks } from '../../lib/backlinks';
@@ -24,6 +24,32 @@ export function NotesPanel({ nodes, notes, mobileOpen, onClose }: NotesPanelProp
   const titles = new Map(nodes.map((item) => [item.id, item.title]));
   const summaries = new Map(nodes.map((item) => [item.id, item.summary]));
   const panelRef = useRef<HTMLDivElement>(null);
+  const [panelWidth, setPanelWidth] = useState<number | null>(null);
+
+  function startResize(e: React.PointerEvent<HTMLDivElement>) {
+    e.preventDefault();
+    const prevUserSelect = document.body.style.userSelect;
+    const prevCursor = document.body.style.cursor;
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+
+    const onMove = (moveEvent: PointerEvent) => {
+      const minW = 320;
+      const maxW = Math.max(minW, Math.floor(window.innerWidth * 0.6));
+      const next = Math.min(maxW, Math.max(minW, window.innerWidth - moveEvent.clientX));
+      setPanelWidth(next);
+    };
+
+    const onUp = () => {
+      document.body.style.userSelect = prevUserSelect;
+      document.body.style.cursor = prevCursor;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  }
 
   const { childrenOf } = indexTree(nodes);
   const keepBranchesOpen = useKnowledgeStore((s) => s.keepBranchesOpen);
@@ -95,10 +121,19 @@ export function NotesPanel({ nodes, notes, mobileOpen, onClose }: NotesPanelProp
 
   return (
     <aside
-      className={`flex h-full flex-col border-l border-zinc-800 bg-zinc-900 md:static md:w-[26rem] md:shrink-0 ${
+      style={{ '--notes-w': panelWidth !== null ? `${panelWidth}px` : '40vw' } as React.CSSProperties}
+      className={`relative flex h-full flex-col border-l border-zinc-800 bg-zinc-900 md:static md:w-[var(--notes-w)] md:min-w-[320px] md:max-w-[60vw] md:shrink-0 ${
         mobileOpen ? 'fixed inset-0 z-20' : 'max-md:hidden'
       }`}
     >
+      {/* Left-edge drag handle for resizing on desktop */}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize notes panel"
+        onPointerDown={startResize}
+        className="hidden md:block absolute inset-y-0 -left-0.5 z-10 w-1.5 cursor-col-resize transition-colors hover:bg-sky-500/40 active:bg-sky-500/60"
+      />
       {/* Mobile header */}
       <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3 md:hidden">
         <p className="text-sm font-medium text-zinc-200">Notes</p>

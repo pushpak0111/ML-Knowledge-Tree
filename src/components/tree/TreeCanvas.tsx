@@ -100,13 +100,18 @@ function TreeFlow({ nodes, onOpenNotes }: TreeCanvasProps) {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => void fitViewRef.current({ padding: 0.28, duration: 280 })}
-        className="absolute top-3 left-3 z-10 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-100 hover:bg-zinc-800"
-      >
-        Fit view
-      </button>
+      <div className="absolute top-3 left-3 z-10 flex items-center gap-2">
+        <span className="rounded-md border border-zinc-800 bg-zinc-900/90 px-3 py-1.5 text-xs font-semibold tracking-tight text-zinc-100 backdrop-blur-sm">
+          ML Knowledge Tree
+        </span>
+        <button
+          type="button"
+          onClick={() => void fitViewRef.current({ padding: 0.28, duration: 280 })}
+          className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-100 hover:bg-zinc-800"
+        >
+          Fit view
+        </button>
+      </div>
       <ReactFlow
         nodes={flow.nodes}
         edges={flow.edges}

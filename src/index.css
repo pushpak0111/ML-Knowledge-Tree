@@ -1,12 +1,58 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+:root {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-elevated: #f4f4f2;
+  --border: #e4e4e0;
+  --border-strong: #d4d4ce;
+  --text: #1c1c1e;
+  --text-muted: #52525b;
+  --text-subtle: #71717a;
+  --link: #0369a1;
+  --link-hover: #075985;
+  --accent: #0284c7;
+  --code-bg: #f4f4f2;
+  --inline-code-bg: #ecece8;
+  --table-header: #efefeb;
+  --table-stripe: #f6f6f3;
+  --edge-stroke: #a1a1aa;
+  --scrollbar-track: #f4f4f2;
+  --scrollbar-thumb: #c4c4be;
+  --scrollbar-thumb-hover: #9f9f98;
+}
+
+[data-theme="dark"] {
+  --bg: #0f0f10;
+  --surface: #18181b;
+  --surface-elevated: #222226;
+  --border: #2a2a30;
+  --border-strong: #3f3f46;
+  --text: #e8e8ea;
+  --text-muted: #a1a1aa;
+  --text-subtle: #71717a;
+  --link: #38bdf8;
+  --link-hover: #7dd3fc;
+  --accent: #38bdf8;
+  --code-bg: #141417;
+  --inline-code-bg: #27272a;
+  --table-header: #222226;
+  --table-stripe: #1c1c20;
+  --edge-stroke: #71717a;
+  --scrollbar-track: #18181b;
+  --scrollbar-thumb: #3f3f46;
+  --scrollbar-thumb-hover: #52525b;
+}
 
 html,
 body,
 #root {
   height: 100%;
   margin: 0;
-  background: #09090b;
-  color: #fafafa;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .react-flow__node {
@@ -14,15 +60,19 @@ body,
 }
 
 .react-flow__controls-button {
-  background: #18181b;
-  border-bottom-color: #3f3f46;
-  fill: #e4e4e7;
+  background: var(--surface);
+  border-bottom-color: var(--border);
+  fill: var(--text);
+}
+
+.react-flow__controls-button:hover {
+  background: var(--surface-elevated);
 }
 
 .prose-note pre,
 .prose-note .overflow-x-auto {
   scrollbar-width: thin;
-  scrollbar-color: #3f3f46 #18181b;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 .prose-note pre::-webkit-scrollbar,
@@ -33,17 +83,87 @@ body,
 
 .prose-note pre::-webkit-scrollbar-track,
 .prose-note .overflow-x-auto::-webkit-scrollbar-track {
-  background: #18181b;
+  background: var(--scrollbar-track);
   border-radius: 9999px;
 }
 
 .prose-note pre::-webkit-scrollbar-thumb,
 .prose-note .overflow-x-auto::-webkit-scrollbar-thumb {
-  background: #3f3f46;
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
 
 .prose-note pre::-webkit-scrollbar-thumb:hover,
 .prose-note .overflow-x-auto::-webkit-scrollbar-thumb:hover {
-  background: #52525b;
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* Syntax highlighting — Light theme (GitHub Light inspired) */
+[data-theme="light"] .hljs {
+  color: #24292f;
+}
+[data-theme="light"] .hljs-comment,
+[data-theme="light"] .hljs-quote {
+  color: #6e7781;
+  font-style: italic;
+}
+[data-theme="light"] .hljs-keyword,
+[data-theme="light"] .hljs-selector-tag,
+[data-theme="light"] .hljs-type {
+  color: #cf222e;
+}
+[data-theme="light"] .hljs-string,
+[data-theme="light"] .hljs-doctag,
+[data-theme="light"] .hljs-regexp {
+  color: #0a3069;
+}
+[data-theme="light"] .hljs-title,
+[data-theme="light"] .hljs-section,
+[data-theme="light"] .hljs-function .hljs-title {
+  color: #8250df;
+}
+[data-theme="light"] .hljs-number,
+[data-theme="light"] .hljs-literal,
+[data-theme="light"] .hljs-variable,
+[data-theme="light"] .hljs-attr {
+  color: #0550ae;
+}
+[data-theme="light"] .hljs-built_in,
+[data-theme="light"] .hljs-params {
+  color: #953800;
+}
+
+/* Syntax highlighting — Dark theme (GitHub Dark inspired) */
+[data-theme="dark"] .hljs {
+  color: #e6edf3;
+}
+[data-theme="dark"] .hljs-comment,
+[data-theme="dark"] .hljs-quote {
+  color: #8b949e;
+  font-style: italic;
+}
+[data-theme="dark"] .hljs-keyword,
+[data-theme="dark"] .hljs-selector-tag,
+[data-theme="dark"] .hljs-type {
+  color: #ff7b72;
+}
+[data-theme="dark"] .hljs-string,
+[data-theme="dark"] .hljs-doctag,
+[data-theme="dark"] .hljs-regexp {
+  color: #a5d6ff;
+}
+[data-theme="dark"] .hljs-title,
+[data-theme="dark"] .hljs-section,
+[data-theme="dark"] .hljs-function .hljs-title {
+  color: #d2a8ff;
+}
+[data-theme="dark"] .hljs-number,
+[data-theme="dark"] .hljs-literal,
+[data-theme="dark"] .hljs-variable,
+[data-theme="dark"] .hljs-attr {
+  color: #79c0ff;
+}
+[data-theme="dark"] .hljs-built_in,
+[data-theme="dark"] .hljs-params {
+  color: #ffa657;
 }

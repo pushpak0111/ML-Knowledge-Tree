@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { NotesPanel } from './components/shell/NotesPanel';
-import { Sidebar } from './components/shell/Sidebar';
 import { TreeCanvas } from './components/tree/TreeCanvas';
 import { ValidationScreen } from './components/ValidationScreen';
 import { ancestorIds, findRoot, indexTree } from './lib/tree';
@@ -53,7 +52,6 @@ function KnowledgeShell({ nodes, notes }: ShellProps) {
 
   return (
     <div className="flex h-full min-h-0">
-      <Sidebar nodes={nodes} onOpenNotes={() => setMobileNotes(true)} />
       <TreeCanvas nodes={nodes} onOpenNotes={() => setMobileNotes(true)} />
       <NotesPanel
         nodes={nodes}

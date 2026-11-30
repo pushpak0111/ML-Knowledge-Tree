@@ -74,6 +74,6 @@ export function toFlowEdges(pairs: { source: string; target: string }[]): Edge[]
     source: pair.source,
     target: pair.target,
     type: 'default',
-    style: { stroke: '#71717a', strokeWidth: 1.5 },
+    style: { stroke: 'var(--edge-stroke)', strokeWidth: 1.5 },
   }));
 }
