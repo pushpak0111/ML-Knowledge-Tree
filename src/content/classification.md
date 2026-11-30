@@ -3,10 +3,13 @@ id: classification
 title: "Classification"
 type: category
 prerequisites: []
-related: ["regression", "decision-tree", "logistic-regression", "naive-bayes", "svm", "knn", "classification-evaluation"]
+related: ["regression", "classification-algorithms", "classification-evaluation", "decision-tree"]
 alsoRelevantTo: []
 source: Day 1 notes
 ---
+
+## The path of a classification project
+**Data** ([[eda]]) → **Preprocess** ([[data-preprocessing]]) → **Pick an algorithm** ([[classification-algorithms]]) → **Evaluate** ([[classification-evaluation]])
 
 ## Definition
 Classification predicts **a label / class**.

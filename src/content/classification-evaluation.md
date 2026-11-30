@@ -16,4 +16,4 @@ source: Day 5 slides
 6. [[roc-auc]]
 7. [[precision-recall-curve]]
 
-Part of [[model-evaluation]].
+Part of [[classification]].

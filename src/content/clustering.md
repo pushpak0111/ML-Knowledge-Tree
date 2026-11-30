@@ -3,10 +3,13 @@ id: clustering
 title: "Clustering (Cluster Analysis)"
 type: category
 prerequisites: []
-related: ["k-means", "hierarchical-clustering", "dbscan", "clustering-evaluation", "outlier-detection"]
+related: ["clustering-algorithms", "clustering-evaluation", "outlier-detection"]
 alsoRelevantTo: []
 source: Day 1 + Day 2 notes
 ---
+
+## The path of a clustering project
+**Data** ([[eda]]) → **Preprocess** ([[data-preprocessing]]) → **Pick an algorithm** ([[clustering-algorithms]]) → **Evaluate** ([[clustering-evaluation]])
 
 ## Definition
 - Grouping **similar objects** together. Example: group movies of similar theme.

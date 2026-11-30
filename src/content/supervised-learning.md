@@ -46,4 +46,4 @@ Your file `Employee_attrition.csv` follows this idea: 1,470 rows × 35 columns, 
 
 Tree-based method (classification and regression): [[decision-tree]].
 
-Basic supervised models: [[logistic-regression]], [[naive-bayes]], [[svm]], [[knn]], [[decision-tree]]. Judging them: [[model-evaluation]].
+Basic supervised models: [[logistic-regression]], [[naive-bayes]], [[svm]], [[knn]], [[decision-tree]]. Judging them: [[classification-evaluation]].

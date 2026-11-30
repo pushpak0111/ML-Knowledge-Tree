@@ -1,12 +1,15 @@
 ---
 id: regression
 title: "Regression"
-type: concept
+type: category
 prerequisites: []
-related: ["classification", "forecasting"]
+related: ["classification", "regression-algorithms", "regression-evaluation", "cart-regression"]
 alsoRelevantTo: []
 source: Day 1 notes
 ---
+
+## The path of a regression project
+**Data** ([[eda]]) → **Preprocess** ([[data-preprocessing]]) → **Pick an algorithm** ([[regression-algorithms]]) → **Evaluate** ([[regression-evaluation]])
 
 ## Definition
 Regression predicts **a number**.

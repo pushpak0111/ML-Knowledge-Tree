@@ -3,7 +3,7 @@ id: machine-learning
 title: "Machine Learning"
 type: category
 prerequisites: []
-related: ["ai-vs-ml-vs-dl", "supervised-learning", "unsupervised-learning", "reinforcement-learning", "data-preprocessing", "eda", "case-studies"]
+related: ["ml-basics", "understand-data", "data-preprocessing", "supervised-learning", "unsupervised-learning", "reinforcement-learning", "improve-and-apply"]
 alsoRelevantTo: []
 source: Day 1 notes
 ---
@@ -47,18 +47,25 @@ flowchart LR
 ## Applications
 Finger print scanner · Share market analysis · Iris scanner · Number plate detection · Diabetes detection · Recommendation system · IoT based predictive maintenance · IoT based monitoring of a manufacturing plant
 
+## How an AI engineer thinks
+```mermaid
+flowchart LR
+  D["1. Understand the data"] --> L["2. Choose the learning type"]
+  L --> P["3. Preprocess the data"]
+  P --> A["4. Apply an algorithm"]
+  A --> E["5. Check the evaluation metrics"]
+  E -. "improve" .-> A
+```
+> ✦ Added by AI (diagram; the order follows your teacher's way of thinking)
+
+The tree below follows this order. Each learning type has its **own algorithms and its own evaluation metrics** inside it.
+
 ## Explore from here
-- [[ai-vs-ml-vs-dl]]
-- Types of learning: [[supervised-learning]], [[unsupervised-learning]], [[reinforcement-learning]]
-- How a model is built: [[ml-model-building-flow]]
-- Preparing data: [[data-preprocessing]]
-- Understanding data first: [[eda]]
-- Worked examples: [[case-studies]]
-- Planning a project: [[how-to-approach-an-ml-project]]
-- Reality check: [[limits-of-ai]]
-- Tooling: [[pandas-basics]]
-
-- Tree-based model: [[decision-tree]] (under [[classification]])
-
-- Judging models: [[model-evaluation]]
-- Combining models: [[ensemble-learning]]
+1. [[ml-basics]]: AI vs ML vs DL, limits of AI, project steps, the model building flow
+2. [[understand-data]]: [[pandas-basics]] and [[eda]]
+3. [[data-preprocessing]]: cleaning, encoding, scaling, [[feature-selection]]
+4. **Choose the learning type:**
+   - [[supervised-learning]] → [[classification]] ([[classification-algorithms]], [[classification-evaluation]]) and [[regression]] ([[regression-algorithms]], [[regression-evaluation]])
+   - [[unsupervised-learning]] → [[clustering]] ([[clustering-algorithms]], [[clustering-evaluation]]), [[dimensionality-reduction]], [[outlier-detection]]
+   - [[reinforcement-learning]]
+5. [[improve-and-apply]]: [[improving-model-performance]] and [[case-studies]]

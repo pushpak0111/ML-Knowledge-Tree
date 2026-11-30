@@ -14,7 +14,7 @@
     "id": "ai-vs-ml-vs-dl",
     "title": "AI vs ML vs DL",
     "type": "concept",
-    "parentId": "machine-learning",
+    "parentId": "ml-basics",
     "order": 1,
     "summary": "AI is the broad goal, ML is learning from data, DL is ML using deep neural networks.",
     "tags": [
@@ -26,7 +26,7 @@
     "title": "Supervised Learning",
     "type": "category",
     "parentId": "machine-learning",
-    "order": 2,
+    "order": 4,
     "summary": "Learning from labelled data: human experts provide the correct answers during training.",
     "tags": [
       "learning-type"
@@ -35,9 +35,9 @@
   {
     "id": "regression",
     "title": "Regression",
-    "type": "concept",
+    "type": "category",
     "parentId": "supervised-learning",
-    "order": 1,
+    "order": 2,
     "summary": "Supervised task that predicts a number.",
     "tags": [
       "supervised",
@@ -49,7 +49,7 @@
     "title": "Classification",
     "type": "category",
     "parentId": "supervised-learning",
-    "order": 2,
+    "order": 1,
     "summary": "Supervised task that predicts a label / class.",
     "tags": [
       "supervised",
@@ -61,7 +61,7 @@
     "title": "Forecasting",
     "type": "concept",
     "parentId": "supervised-learning",
-    "order": 3,
+    "order": 4,
     "summary": "Predicting future values, mostly numbers, e.g. share market forecast.",
     "tags": [
       "supervised",
@@ -73,7 +73,7 @@
     "title": "Recommendation Systems",
     "type": "concept",
     "parentId": "supervised-learning",
-    "order": 4,
+    "order": 5,
     "summary": "Recommend the best options possible, using methods like collaborative filtering.",
     "tags": [
       "supervised",
@@ -85,7 +85,7 @@
     "title": "Subgroup Discovery",
     "type": "concept",
     "parentId": "supervised-learning",
-    "order": 5,
+    "order": 6,
     "summary": "Descriptive supervised task: tagging sub-parts, e.g. multiple object detection or part-of-speech tagging.",
     "tags": [
       "supervised",
@@ -98,7 +98,7 @@
     "title": "Unsupervised Learning",
     "type": "category",
     "parentId": "machine-learning",
-    "order": 3,
+    "order": 5,
     "summary": "Learning from data only, with no labels: groups similar patterns and finds outliers.",
     "tags": [
       "learning-type"
@@ -146,7 +146,7 @@
     "title": "Reinforcement Learning",
     "type": "category",
     "parentId": "machine-learning",
-    "order": 4,
+    "order": 6,
     "summary": "An agent takes actions in an environment and learns from rewards; it must balance exploration and exploitation.",
     "tags": [
       "learning-type"
@@ -167,8 +167,8 @@
     "id": "ml-model-building-flow",
     "title": "ML Model Building Flow",
     "type": "concept",
-    "parentId": "machine-learning",
-    "order": 5,
+    "parentId": "ml-basics",
+    "order": 4,
     "summary": "The pipeline from raw data to predictions: preprocess, select features, train, test.",
     "tags": [
       "workflow"
@@ -258,8 +258,8 @@
     "id": "how-to-approach-an-ml-project",
     "title": "How to Approach an ML Project",
     "type": "concept",
-    "parentId": "machine-learning",
-    "order": 6,
+    "parentId": "ml-basics",
+    "order": 3,
     "summary": "Checklist from problem definition to evaluation and deployment.",
     "tags": [
       "workflow",
@@ -270,8 +270,8 @@
     "id": "improving-model-performance",
     "title": "Improving Model Performance",
     "type": "concept",
-    "parentId": "machine-learning",
-    "order": 7,
+    "parentId": "improve-and-apply",
+    "order": 1,
     "summary": "Two simple fixes for confusing examples: add more samples and add more complex features.",
     "tags": [
       "improvement"
@@ -281,8 +281,8 @@
     "id": "limits-of-ai",
     "title": "Limits of AI",
     "type": "concept",
-    "parentId": "machine-learning",
-    "order": 8,
+    "parentId": "ml-basics",
+    "order": 2,
     "summary": "What AI/ML/DL can easily do, can do with effort, and cannot do today, and what limits it.",
     "tags": [
       "reality-check"
@@ -326,8 +326,8 @@
     "id": "pandas-basics",
     "title": "Pandas Basics",
     "type": "tool",
-    "parentId": "machine-learning",
-    "order": 9,
+    "parentId": "understand-data",
+    "order": 1,
     "summary": "Basic data analysis in pandas on the MarketArrivals dataset.",
     "tags": [
       "python",
@@ -339,7 +339,7 @@
     "title": "Data Preprocessing",
     "type": "category",
     "parentId": "machine-learning",
-    "order": 10,
+    "order": 3,
     "summary": "Cleaning and converting raw data into numbers a model can learn from, in a fixed order of steps.",
     "tags": [
       "preprocessing",
@@ -483,7 +483,7 @@
     "id": "k-means",
     "title": "K-Means Clustering",
     "type": "algorithm",
-    "parentId": "clustering",
+    "parentId": "clustering-algorithms",
     "order": 1,
     "summary": "Creates K clusters by repeatedly assigning points to the nearest centroid and recomputing centroids.",
     "tags": [
@@ -520,7 +520,7 @@
     "id": "hierarchical-clustering",
     "title": "Hierarchical Clustering",
     "type": "category",
-    "parentId": "clustering",
+    "parentId": "clustering-algorithms",
     "order": 2,
     "summary": "Builds clusters step by step from one cluster to N clusters, shown as a dendrogram; for descriptive analysis.",
     "tags": [
@@ -569,7 +569,7 @@
     "id": "dbscan",
     "title": "DBSCAN",
     "type": "algorithm",
-    "parentId": "clustering",
+    "parentId": "clustering-algorithms",
     "order": 3,
     "summary": "Density-based clustering using eps and min_samples; finds clusters of any shape and marks noise points.",
     "tags": [
@@ -596,7 +596,7 @@
     "title": "Clustering Evaluation",
     "type": "category",
     "parentId": "clustering",
-    "order": 4,
+    "order": 2,
     "summary": "Judging clusters without labels, since group numbers are random and not fixed.",
     "tags": [
       "unsupervised",
@@ -762,8 +762,8 @@
     "id": "eda",
     "title": "Exploratory Data Analysis (EDA)",
     "type": "concept",
-    "parentId": "machine-learning",
-    "order": 11,
+    "parentId": "understand-data",
+    "order": 2,
     "summary": "Step-by-step first look at a dataset: structure, types, missing values, outliers, correlations and PCA.",
     "tags": [
       "eda",
@@ -870,8 +870,8 @@
     "id": "case-studies",
     "title": "Case Studies",
     "type": "category",
-    "parentId": "machine-learning",
-    "order": 12,
+    "parentId": "improve-and-apply",
+    "order": 2,
     "summary": "Worked examples that combine many topics on a real dataset.",
     "tags": [
       "case-study"
@@ -915,8 +915,8 @@
     "id": "feature-selection",
     "title": "Feature Selection / Feature Reduction",
     "type": "category",
-    "parentId": "ml-model-building-flow",
-    "order": 3,
+    "parentId": "data-preprocessing",
+    "order": 9,
     "summary": "Selecting the important features from the data to cut computation cost and raise performance.",
     "tags": [
       "preprocessing",
@@ -939,8 +939,8 @@
     "id": "decision-tree",
     "title": "Decision Tree",
     "type": "algorithm",
-    "parentId": "classification",
-    "order": 1,
+    "parentId": "classification-algorithms",
+    "order": 5,
     "summary": "Supervised, human-like decision making by asking a series of feature conditions; for classification and regression.",
     "tags": [
       "supervised",
@@ -1206,8 +1206,8 @@
     "id": "logistic-regression",
     "title": "Logistic Regression",
     "type": "algorithm",
-    "parentId": "classification",
-    "order": 2,
+    "parentId": "classification-algorithms",
+    "order": 1,
     "summary": "Linear model that turns a weighted sum into a probability (0 to 1) with the sigmoid; used for binary and multi-class classification.",
     "tags": [
       "supervised",
@@ -1268,8 +1268,8 @@
     "id": "naive-bayes",
     "title": "Naive Bayes",
     "type": "algorithm",
-    "parentId": "classification",
-    "order": 3,
+    "parentId": "classification-algorithms",
+    "order": 2,
     "summary": "Probabilistic classifier based on Bayes rule that assumes the input features are independent.",
     "tags": [
       "supervised",
@@ -1316,8 +1316,8 @@
     "id": "svm",
     "title": "Support Vector Machine (SVM)",
     "type": "algorithm",
-    "parentId": "classification",
-    "order": 4,
+    "parentId": "classification-algorithms",
+    "order": 3,
     "summary": "Finds the decision boundary with the maximum margin between two classes; handles non-linear data with kernels.",
     "tags": [
       "supervised",
@@ -1355,8 +1355,8 @@
     "id": "knn",
     "title": "K Nearest Neighbors (KNN)",
     "type": "algorithm",
-    "parentId": "classification",
-    "order": 5,
+    "parentId": "classification-algorithms",
+    "order": 4,
     "summary": "Predicts from the K closest training points: majority class for classification, mean for regression.",
     "tags": [
       "supervised",
@@ -1368,30 +1368,19 @@
     "id": "ensemble-learning",
     "title": "Ensemble Learning",
     "type": "concept",
-    "parentId": "machine-learning",
-    "order": 13,
+    "parentId": "supervised-learning",
+    "order": 3,
     "summary": "Combining many models: bagging (Random Forest) and boosting (XGBoost, CatBoost, LightGBM).",
     "tags": [
       "ensemble"
     ]
   },
   {
-    "id": "model-evaluation",
-    "title": "Model Evaluation",
-    "type": "category",
-    "parentId": "machine-learning",
-    "order": 14,
-    "summary": "How to judge a model: classification, regression and clustering metrics.",
-    "tags": [
-      "evaluation"
-    ]
-  },
-  {
     "id": "classification-evaluation",
     "title": "Classification Evaluation",
     "type": "category",
-    "parentId": "model-evaluation",
-    "order": 1,
+    "parentId": "classification",
+    "order": 2,
     "summary": "Judging a classifier: threshold, confusion matrix, precision / recall / F1 / accuracy, log loss, ROC AUC, PR curve.",
     "tags": [
       "evaluation",
@@ -1487,7 +1476,7 @@
     "id": "regression-evaluation",
     "title": "Regression Evaluation",
     "type": "concept",
-    "parentId": "model-evaluation",
+    "parentId": "regression",
     "order": 2,
     "summary": "A regressor gives a number: judged with MAE, RMSE and R-squared (not for time series).",
     "tags": [
@@ -1518,6 +1507,72 @@
       "case-study",
       "python",
       "classification"
+    ]
+  },
+  {
+    "id": "ml-basics",
+    "title": "Basics",
+    "type": "category",
+    "parentId": "machine-learning",
+    "order": 1,
+    "summary": "What ML is, what it can and cannot do, and the steps of a project.",
+    "tags": [
+      "structure"
+    ]
+  },
+  {
+    "id": "understand-data",
+    "title": "Understand the Data",
+    "type": "category",
+    "parentId": "machine-learning",
+    "order": 2,
+    "summary": "First look at the data: load it, inspect it and explore it.",
+    "tags": [
+      "structure"
+    ]
+  },
+  {
+    "id": "improve-and-apply",
+    "title": "Improve and Apply",
+    "type": "category",
+    "parentId": "machine-learning",
+    "order": 7,
+    "summary": "Make models better and see complete worked examples.",
+    "tags": [
+      "structure"
+    ]
+  },
+  {
+    "id": "classification-algorithms",
+    "title": "Classification Algorithms",
+    "type": "category",
+    "parentId": "classification",
+    "order": 1,
+    "summary": "The models that predict a class: logistic regression, naive Bayes, SVM, KNN, decision tree.",
+    "tags": [
+      "structure"
+    ]
+  },
+  {
+    "id": "regression-algorithms",
+    "title": "Regression Algorithms",
+    "type": "category",
+    "parentId": "regression",
+    "order": 1,
+    "summary": "The models that predict a number.",
+    "tags": [
+      "structure"
+    ]
+  },
+  {
+    "id": "clustering-algorithms",
+    "title": "Clustering Algorithms",
+    "type": "category",
+    "parentId": "clustering",
+    "order": 1,
+    "summary": "The models that group similar points: k-means, hierarchical clustering and DBSCAN.",
+    "tags": [
+      "structure"
     ]
   }
 ]

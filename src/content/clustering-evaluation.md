@@ -20,4 +20,4 @@ source: Day 2 notes
 - [[wcss]]
 - Extra: Davies-Bouldin score and Calinski-Harabasz score (named in your slide only).
 
-More ways to compare clusterings: [[clustering-comparison-metrics]]. Supervised metrics are under [[model-evaluation]].
+More ways to compare clusterings: [[clustering-comparison-metrics]]. Supervised metrics: [[classification-evaluation]] and [[regression-evaluation]].
