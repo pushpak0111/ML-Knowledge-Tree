@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Moon, Sun } from 'lucide-react';
 import { ancestorIds, findRoot, indexTree, pathTo } from '../../lib/tree';
 import { buildBacklinks } from '../../lib/backlinks';
 import { useKnowledgeStore } from '../../store/useKnowledgeStore';
+import { useThemeStore } from '../../store/useThemeStore';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { TYPE_STYLE } from '../tree/typeStyle';
 import type { ParsedNote, TreeNode } from '../../types/knowledge';
-import { Link } from 'react-router-dom';
 
 type NotesPanelProps = {
   nodes: TreeNode[];
@@ -25,6 +26,9 @@ export function NotesPanel({ nodes, notes, mobileOpen, onClose }: NotesPanelProp
   const summaries = new Map(nodes.map((item) => [item.id, item.summary]));
   const panelRef = useRef<HTMLDivElement>(null);
   const [panelWidth, setPanelWidth] = useState<number | null>(null);
+
+  const theme = useThemeStore((s) => s.theme);
+  const toggleTheme = useThemeStore((s) => s.toggleTheme);
 
   function startResize(e: React.PointerEvent<HTMLDivElement>) {
     e.preventDefault();
@@ -65,7 +69,6 @@ export function NotesPanel({ nodes, notes, mobileOpen, onClose }: NotesPanelProp
   // Sync URL-driven selection into store history
   useEffect(() => {
     if (!nodeId) return;
-    // Only push if different from current
     if (history[historyIndex] !== nodeId) {
       storeNavigate(nodeId, childrenOf as Map<string, { id: string }[]>);
     }
@@ -85,12 +88,9 @@ export function NotesPanel({ nodes, notes, mobileOpen, onClose }: NotesPanelProp
   const mentionedIn = nodeId ? (backlinks.get(nodeId) ?? []) : [];
 
   function handleWikiLink(id: string) {
-    // Reveal ancestor path
     const ancestors = ancestorIds(nodes, id);
     reveal(ancestors);
-    // Accordion: collapse siblings unless keepBranchesOpen
     if (!keepBranchesOpen) {
-      // Find parent of target node
       const target = nodes.find((n) => n.id === id);
       if (target?.parentId) {
         collapseSubtreeOf(target.parentId, id, childrenOf as Map<string, { id: string }[]>);
@@ -122,7 +122,7 @@ export function NotesPanel({ nodes, notes, mobileOpen, onClose }: NotesPanelProp
   return (
     <aside
       style={{ '--notes-w': panelWidth !== null ? `${panelWidth}px` : '40vw' } as React.CSSProperties}
-      className={`relative flex h-full flex-col border-l border-zinc-800 bg-zinc-900 md:static md:w-[var(--notes-w)] md:min-w-[320px] md:max-w-[60vw] md:shrink-0 ${
+      className={`relative flex h-full flex-col border-l border-[var(--border)] bg-[var(--surface)] text-[var(--text)] md:static md:w-[var(--notes-w)] md:min-w-[320px] md:max-w-[60vw] md:shrink-0 ${
         mobileOpen ? 'fixed inset-0 z-20' : 'max-md:hidden'
       }`}
     >
@@ -132,23 +132,28 @@ export function NotesPanel({ nodes, notes, mobileOpen, onClose }: NotesPanelProp
         aria-orientation="vertical"
         aria-label="Resize notes panel"
         onPointerDown={startResize}
-        className="hidden md:block absolute inset-y-0 -left-0.5 z-10 w-1.5 cursor-col-resize transition-colors hover:bg-sky-500/40 active:bg-sky-500/60"
+        className="hidden md:block absolute inset-y-0 -left-0.5 z-10 w-1.5 cursor-col-resize transition-colors hover:bg-[var(--accent)]/40 active:bg-[var(--accent)]/60"
       />
+
       {/* Mobile header */}
-      <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3 md:hidden">
-        <p className="text-sm font-medium text-zinc-200">Notes</p>
-        <button type="button" onClick={onClose} className="text-sm text-zinc-400 hover:text-zinc-100">
+      <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3 md:hidden">
+        <p className="text-sm font-medium text-[var(--text)]">Notes</p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="text-sm text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+        >
           Close
         </button>
       </div>
 
-      {/* Top bar: back/forward + branch toggle */}
-      <div className="flex items-center gap-2 border-b border-zinc-800 px-4 py-2">
+      {/* Top bar: back/forward + branch toggle + theme toggle */}
+      <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-2">
         <button
           type="button"
           disabled={!canBack}
           onClick={handleBack}
-          className="rounded px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed"
+          className="rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
           title="Go back"
         >
           ← Back
@@ -157,41 +162,56 @@ export function NotesPanel({ nodes, notes, mobileOpen, onClose }: NotesPanelProp
           type="button"
           disabled={!canForward}
           onClick={handleForward}
-          className="rounded px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed"
+          className="rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
           title="Go forward"
         >
           Forward →
         </button>
         <div className="flex-1" />
-        <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-zinc-500 select-none">
+        <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-[var(--text-muted)] select-none">
           <input
             type="checkbox"
-            className="h-3 w-3 accent-sky-400"
+            className="h-3 w-3 accent-[var(--accent)]"
             checked={keepBranchesOpen}
             onChange={(e) => setKeepBranchesOpen(e.target.checked)}
           />
           Keep other branches open
         </label>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          className="rounded-md border border-[var(--border)] p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] cursor-pointer"
+        >
+          {theme === 'dark' ? <Sun className="h-3.5 w-3.5" aria-hidden /> : <Moon className="h-3.5 w-3.5" aria-hidden />}
+        </button>
       </div>
 
-      <div ref={panelRef} className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+      <div ref={panelRef} className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
         {!node || !note ? (
           <div className="space-y-3">
-            <p className="text-sm text-zinc-300">No topic for "{nodeId ?? ''}".</p>
+            <p className="text-sm text-[var(--text-muted)]">No topic for "{nodeId ?? ''}".</p>
             {root ? (
-              <Link to={`/${root.id}`} className="text-sm text-sky-300 hover:text-sky-200">
+              <Link
+                to={`/${root.id}`}
+                className="text-sm text-[var(--link)] no-underline hover:text-[var(--link-hover)] hover:underline"
+              >
                 Back to {root.title}
               </Link>
             ) : null}
           </div>
         ) : (
-          <article className="space-y-5">
+          <article className="mx-auto max-w-[70ch] space-y-6">
             {/* Breadcrumbs */}
-            <nav className="text-xs leading-5 text-zinc-500" aria-label="Breadcrumb">
+            <nav className="text-xs leading-5 text-[var(--text-subtle)]" aria-label="Breadcrumb">
               {pathTo(nodes, node.id).map((crumb, index) => (
                 <span key={crumb.id}>
                   {index > 0 ? <span className="px-1">›</span> : null}
-                  <Link to={`/${crumb.id}`} className="hover:text-zinc-200">
+                  <Link
+                    to={`/${crumb.id}`}
+                    className="no-underline hover:text-[var(--text)] hover:underline"
+                  >
                     {crumb.title}
                   </Link>
                 </span>
@@ -200,12 +220,14 @@ export function NotesPanel({ nodes, notes, mobileOpen, onClose }: NotesPanelProp
 
             {/* Header */}
             <header>
-              <h1 className="text-xl font-semibold tracking-tight text-zinc-50">{node.title}</h1>
+              <h1 className="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-[var(--text)]">
+                {node.title}
+              </h1>
               {(() => {
                 const style = TYPE_STYLE[node.type];
                 const Icon = style.icon;
                 return (
-                  <div className="mt-2">
+                  <div className="mt-2.5">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${style.badgeBg} ${style.text}`}
                     >
@@ -215,12 +237,15 @@ export function NotesPanel({ nodes, notes, mobileOpen, onClose }: NotesPanelProp
                   </div>
                 );
               })()}
-              <p className="mt-2 text-sm text-zinc-300">{node.summary}</p>
-              <p className="mt-2 font-mono text-[11px] text-zinc-500">#{node.id}</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-[var(--text-muted)]">{node.summary}</p>
+              <p className="mt-2 font-mono text-[11px] text-[var(--text-subtle)]">#{node.id}</p>
               {node.tags.length > 0 ? (
                 <ul className="mt-3 flex flex-wrap gap-1.5">
                   {node.tags.map((tag) => (
-                    <li key={tag} className="rounded bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-400">
+                    <li
+                      key={tag}
+                      className="rounded bg-[var(--surface-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]"
+                    >
                       {tag}
                     </li>
                   ))}
@@ -241,7 +266,7 @@ export function NotesPanel({ nodes, notes, mobileOpen, onClose }: NotesPanelProp
                   summaries={summaries}
                 />
               ) : (
-                <p className="mt-2 text-sm text-zinc-500">This note has no body yet.</p>
+                <p className="mt-2 text-sm text-[var(--text-subtle)]">This note has no body yet.</p>
               )}
             </section>
 
@@ -252,13 +277,16 @@ export function NotesPanel({ nodes, notes, mobileOpen, onClose }: NotesPanelProp
             {/* Backlinks */}
             {mentionedIn.length > 0 && (
               <section>
-                <h2 className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+                <h2 className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-subtle)]">
                   Mentioned in
                 </h2>
-                <ul className="mt-2 space-y-1">
+                <ul className="mt-2 space-y-1.5">
                   {mentionedIn.map((id) => (
                     <li key={id}>
-                      <Link to={`/${id}`} className="text-sm text-sky-300 hover:text-sky-200">
+                      <Link
+                        to={`/${id}`}
+                        className="text-[15px] text-[var(--link)] no-underline hover:text-[var(--link-hover)] hover:underline underline-offset-2"
+                      >
                         {titles.get(id) ?? id}
                       </Link>
                     </li>
@@ -277,11 +305,14 @@ function LinkList({ title, ids, titles }: { title: string; ids: string[]; titles
   if (ids.length === 0) return null;
   return (
     <section>
-      <h2 className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">{title}</h2>
-      <ul className="mt-2 space-y-1">
+      <h2 className="text-[11px] font-medium uppercase tracking-wide text-[var(--text-subtle)]">{title}</h2>
+      <ul className="mt-2 space-y-1.5">
         {ids.map((id) => (
           <li key={id}>
-            <Link to={`/${id}`} className="text-sm text-sky-300 hover:text-sky-200">
+            <Link
+              to={`/${id}`}
+              className="text-[15px] text-[var(--link)] no-underline hover:text-[var(--link-hover)] hover:underline underline-offset-2"
+            >
               {titles.get(id) ?? id}
             </Link>
           </li>

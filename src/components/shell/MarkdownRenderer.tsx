@@ -1,12 +1,12 @@
 /**
  * MarkdownRenderer
- * - GFM tables
+ * - GFM tables (zebra rows, sticky header)
  * - KaTeX math ($$ and $)
- * - Syntax-highlighted code blocks with copy button (rehype-highlight)
- * - Mermaid diagrams: lazy-loaded, dark theme
+ * - Syntax-highlighted code blocks with language label + Copy button (rehype-highlight)
+ * - Mermaid diagrams: lazy-loaded, follows Light/Dark theme
  * - [[id]] and [[id|label]] wiki-links (via remarkWikiLinks plugin)
- * - "✦ Added by AI" blockquotes → purple tint
- * - "⚠ Please check" blockquotes → amber tint
+ * - "✦ Added by AI" blockquotes → purple tint + Info icon
+ * - "⚠ Please check" blockquotes → amber tint + AlertTriangle icon
  */
 import { useEffect, useRef, useCallback, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
@@ -15,8 +15,9 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
 import 'katex/dist/katex.min.css';
-import 'highlight.js/styles/github-dark.css';
+import { AlertTriangle, Info } from 'lucide-react';
 import { remarkWikiLinks } from '../../lib/remarkWikiLinks';
+import { useThemeStore, type Theme } from '../../store/useThemeStore';
 import type { Components } from 'react-markdown';
 
 type MarkdownRendererProps = {
@@ -29,35 +30,44 @@ type MarkdownRendererProps = {
   summaries?: Map<string, string>;
 };
 
-// ── Mermaid diagram component ──────────────────────────────────────────────
-let mermaidLoaded = false;
-let mermaidLoading: Promise<void> | null = null;
+// ── Mermaid theme loader ──────────────────────────────────────────────────
+let initializedTheme: Theme | null = null;
 
-async function loadMermaid() {
-  if (mermaidLoaded) return;
-  if (mermaidLoading) return mermaidLoading;
-  mermaidLoading = import('mermaid').then((mod) => {
-    const mermaid = mod.default;
+async function ensureMermaid(theme: Theme) {
+  const { default: mermaid } = await import('mermaid');
+  if (initializedTheme !== theme) {
     mermaid.initialize({
       startOnLoad: false,
-      theme: 'dark',
-      themeVariables: {
-        darkMode: true,
-        background: '#18181b',
-        mainBkg: '#27272a',
-        nodeBorder: '#52525b',
-        lineColor: '#a1a1aa',
-        textColor: '#e4e4e7',
-        clusterBkg: '#1c1c1f',
-        titleColor: '#e4e4e7',
-      },
+      theme: theme === 'dark' ? 'dark' : 'default',
+      themeVariables:
+        theme === 'dark'
+          ? {
+              darkMode: true,
+              background: '#18181b',
+              mainBkg: '#27272a',
+              nodeBorder: '#52525b',
+              lineColor: '#a1a1aa',
+              textColor: '#e8e8ea',
+              clusterBkg: '#1c1c1f',
+              titleColor: '#e8e8ea',
+            }
+          : {
+              darkMode: false,
+              background: '#ffffff',
+              mainBkg: '#f4f4f2',
+              nodeBorder: '#d4d4ce',
+              lineColor: '#52525b',
+              textColor: '#1c1c1e',
+              clusterBkg: '#fafaf9',
+              titleColor: '#1c1c1e',
+            },
     });
-    mermaidLoaded = true;
-  });
-  return mermaidLoading;
+    initializedTheme = theme;
+  }
+  return mermaid;
 }
 
-function MermaidBlock({ code }: { code: string }) {
+function MermaidBlock({ code, theme }: { code: string; theme: Theme }) {
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,9 +75,8 @@ function MermaidBlock({ code }: { code: string }) {
     let cancelled = false;
     setSvg(null);
     setError(null);
-    void loadMermaid().then(async () => {
+    void ensureMermaid(theme).then(async (mermaid) => {
       if (cancelled) return;
-      const { default: mermaid } = await import('mermaid');
       const id = `mermaid-${Math.random().toString(36).slice(2)}`;
       try {
         const result = await mermaid.render(id, code);
@@ -81,13 +90,13 @@ function MermaidBlock({ code }: { code: string }) {
       }
     });
     return () => { cancelled = true; };
-  }, [code]);
+  }, [code, theme]);
 
   if (error) {
     return (
-      <div className="my-4 rounded-lg border border-amber-500/40 bg-amber-950/20 p-3 text-xs text-amber-300">
+      <div className="my-5 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3.5 text-sm text-amber-800 dark:text-amber-300">
         <p className="font-medium">Could not render Mermaid diagram: {error}</p>
-        <pre className="mt-2 overflow-x-auto rounded bg-zinc-900 p-3 font-mono text-zinc-300">
+        <pre className="mt-2 overflow-x-auto rounded bg-[var(--code-bg)] p-3 font-mono text-xs text-[var(--text)]">
           <code>{code}</code>
         </pre>
       </div>
@@ -96,7 +105,7 @@ function MermaidBlock({ code }: { code: string }) {
 
   return (
     <div
-      className="my-4 overflow-x-auto rounded-lg border border-zinc-700 bg-zinc-900/60 p-4 text-center [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
+      className="my-5 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] p-4 text-center [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
       aria-label="Mermaid diagram"
       dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}
     />
@@ -121,7 +130,7 @@ function CopyButton({ getText }: { getText: () => string }) {
       ref={ref}
       type="button"
       onClick={copy}
-      className="absolute top-2 right-2 rounded bg-zinc-700 px-2 py-0.5 text-[10px] font-medium text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-zinc-600 hover:text-zinc-100"
+      className="rounded border border-[var(--border-strong)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] cursor-pointer"
     >
       Copy
     </button>
@@ -148,74 +157,99 @@ function extractText(node: React.ReactNode): string {
 
 // ── Main component ─────────────────────────────────────────────────────────
 export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: MarkdownRendererProps) {
+  const theme = useThemeStore((s) => s.theme);
   // Strip frontmatter (--- ... ---) in case it slips through
   const content = body.replace(/^---[\s\S]*?---\s*\n?/, '');
 
   const components: Components = {
     // ── Headings ──
     h1: ({ children }) => (
-      <h1 className="mt-8 mb-3 text-2xl font-bold tracking-tight text-zinc-50 first:mt-0">{children}</h1>
+      <h1 className="mt-8 mb-3 text-2xl font-bold tracking-tight text-[var(--text)] first:mt-0">{children}</h1>
     ),
     h2: ({ children }) => (
-      <h2 className="mt-7 mb-2 text-xl font-semibold tracking-tight text-zinc-100 border-b border-zinc-800 pb-1">{children}</h2>
+      <h2 className="mt-9 mb-3 border-b border-[var(--border)] pb-1.5 text-xl font-bold tracking-tight text-[var(--text)]">
+        {children}
+      </h2>
     ),
     h3: ({ children }) => (
-      <h3 className="mt-5 mb-1.5 text-base font-semibold text-zinc-200">{children}</h3>
+      <h3 className="mt-6 mb-2 text-[1.08rem] font-semibold text-[var(--text)]">{children}</h3>
     ),
     h4: ({ children }) => (
-      <h4 className="mt-4 mb-1 text-sm font-semibold uppercase tracking-wide text-zinc-400">{children}</h4>
+      <h4 className="mt-5 mb-1.5 text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)]">{children}</h4>
     ),
 
     // ── Paragraphs ──
     p: ({ children }) => (
-      <p className="my-3 text-sm leading-6 text-zinc-300">{children}</p>
+      <p className="my-4 leading-[1.75] text-[var(--text)]">{children}</p>
     ),
 
     // ── Lists ──
     ul: ({ children }) => (
-      <ul className="my-3 list-disc space-y-1 pl-5 text-sm leading-6 text-zinc-300">{children}</ul>
+      <ul className="my-4 list-disc space-y-1.5 pl-6 leading-[1.75] text-[var(--text)]">{children}</ul>
     ),
     ol: ({ children }) => (
-      <ol className="my-3 list-decimal space-y-1 pl-5 text-sm leading-6 text-zinc-300">{children}</ol>
+      <ol className="my-4 list-decimal space-y-1.5 pl-6 leading-[1.75] text-[var(--text)]">{children}</ol>
     ),
-    li: ({ children }) => <li className="text-zinc-300">{children}</li>,
+    li: ({ children }) => <li className="text-[var(--text)]">{children}</li>,
 
     // ── Emphasis ──
-    strong: ({ children }) => <strong className="font-semibold text-zinc-100">{children}</strong>,
-    em: ({ children }) => <em className="italic text-zinc-300">{children}</em>,
+    strong: ({ children }) => <strong className="font-semibold text-[var(--text)]">{children}</strong>,
+    em: ({ children }) => <em className="italic text-[var(--text)]">{children}</em>,
 
-    // ── Tables (GFM) ──
+    // ── Tables (GFM with zebra rows & sticky header) ──
     table: ({ children }) => (
-      <div className="my-4 overflow-x-auto rounded-lg border border-zinc-700">
-        <table className="w-full border-collapse text-sm">{children}</table>
+      <div className="my-5 overflow-x-auto rounded-lg border border-[var(--border)]">
+        <table className="w-full border-collapse text-[15px] leading-6">{children}</table>
       </div>
     ),
-    thead: ({ children }) => <thead className="bg-zinc-800">{children}</thead>,
-    tbody: ({ children }) => <tbody className="divide-y divide-zinc-700/60">{children}</tbody>,
-    tr: ({ children }) => <tr className="divide-x divide-zinc-700/40">{children}</tr>,
+    thead: ({ children }) => (
+      <thead className="sticky top-0 z-10 bg-[var(--table-header)]">{children}</thead>
+    ),
+    tbody: ({ children }) => <tbody className="divide-y divide-[var(--border)]">{children}</tbody>,
+    tr: ({ children }) => (
+      <tr className="divide-x divide-[var(--border)] even:bg-[var(--table-stripe)]">{children}</tr>
+    ),
     th: ({ children }) => (
-      <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-400">
+      <th className="px-3.5 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
         {children}
       </th>
     ),
     td: ({ children }) => (
-      <td className="px-3 py-2 text-zinc-300">{children}</td>
+      <td className="px-3.5 py-2.5 text-[var(--text)]">{children}</td>
     ),
 
-    // ── Blockquotes ──
+    // ── Blockquotes / Callouts ──
     blockquote: ({ children }) => {
       const kind = classifyBlockquote(children);
-      const cls =
-        kind === 'ai'
-          ? 'border-l-4 border-violet-500 bg-violet-900/20 pl-4 pr-3 py-2 my-3 rounded-r-md text-violet-300'
-          : kind === 'warn'
-          ? 'border-l-4 border-amber-500 bg-amber-900/20 pl-4 pr-3 py-2 my-3 rounded-r-md text-amber-300'
-          : 'border-l-4 border-zinc-600 bg-zinc-800/40 pl-4 pr-3 py-2 my-3 rounded-r-md text-zinc-400';
-      return <blockquote className={cls}>{children}</blockquote>;
+      if (kind === 'ai') {
+        return (
+          <blockquote className="my-5 flex items-start gap-2.5 rounded-r-lg border-l-4 border-purple-500 bg-purple-500/10 py-2.5 pr-4 pl-3.5 text-[15px] leading-relaxed text-purple-900 dark:text-purple-200 [&>p]:my-0">
+            <Info className="mt-1 h-4 w-4 shrink-0 text-purple-600 dark:text-purple-400" aria-hidden />
+            <div className="min-w-0 flex-1 [&>p]:my-1 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+              {children}
+            </div>
+          </blockquote>
+        );
+      }
+      if (kind === 'warn') {
+        return (
+          <blockquote className="my-5 flex items-start gap-2.5 rounded-r-lg border-l-4 border-amber-500 bg-amber-500/10 py-2.5 pr-4 pl-3.5 text-[15px] leading-relaxed text-amber-900 dark:text-amber-200">
+            <AlertTriangle className="mt-1 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+            <div className="min-w-0 flex-1 [&>p]:my-1 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+              {children}
+            </div>
+          </blockquote>
+        );
+      }
+      return (
+        <blockquote className="my-5 rounded-r-lg border-l-4 border-[var(--border-strong)] bg-[var(--surface-elevated)] py-2.5 pr-4 pl-4 text-[15px] leading-relaxed text-[var(--text-muted)] [&>p]:my-1 [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">
+          {children}
+        </blockquote>
+      );
     },
 
     // ── Horizontal rule ──
-    hr: () => <hr className="my-6 border-zinc-700" />,
+    hr: () => <hr className="my-7 border-[var(--border)]" />,
 
     // ── Images ──
     img: ({ src, alt, title }) => (
@@ -223,7 +257,7 @@ export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: Markdo
         src={src}
         alt={alt ?? ''}
         title={title}
-        className="my-4 mx-auto block max-w-full rounded-lg bg-zinc-100 p-2"
+        className="my-5 mx-auto block max-w-full rounded-lg dark:bg-zinc-100 dark:p-2"
       />
     ),
 
@@ -231,8 +265,6 @@ export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: Markdo
     pre: ({ children }) => <>{children}</>,
 
     // ── Code blocks (fenced) and inline code ──
-    // react-markdown v10 uses a single 'code' component for both.
-    // Inline code has no className; fenced code has className="language-xxx"
     code: (props) => {
       const { className, children, node } = props as {
         className?: string;
@@ -246,22 +278,27 @@ export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: Markdo
 
       if (isInline) {
         return (
-          <code className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[12px] text-sky-300">
+          <code className="rounded bg-[var(--inline-code-bg)] px-1.5 py-0.5 font-mono text-[0.86em] text-[var(--text)]">
             {children}
           </code>
         );
       }
 
       if (lang === 'mermaid') {
-        return <MermaidBlock code={raw} />;
+        return <MermaidBlock code={raw} theme={theme} />;
       }
 
       return (
-        <div className="group relative my-4">
-          <pre className={`overflow-x-auto rounded-lg border border-zinc-700 bg-zinc-900 p-4 text-sm leading-5 ${className ?? ''}`}>
+        <div className="my-5 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--code-bg)]">
+          <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-elevated)] px-3.5 py-1.5">
+            <span className="font-mono text-[11px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+              {lang || 'code'}
+            </span>
+            <CopyButton getText={() => raw} />
+          </div>
+          <pre className={`overflow-x-auto p-4 font-mono text-[13.5px] leading-6 ${className ?? ''}`}>
             <code className={className}>{children}</code>
           </pre>
-          <CopyButton getText={() => raw} />
         </div>
       );
     },
@@ -276,13 +313,13 @@ export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: Markdo
             <button
               type="button"
               onClick={() => onWikiLink?.(id)}
-              className="text-sky-400 underline decoration-dotted underline-offset-2 hover:text-sky-300 cursor-pointer"
+              className="text-[var(--link)] no-underline hover:text-[var(--link-hover)] hover:underline underline-offset-2 cursor-pointer"
               title={title ?? undefined}
             >
               {children}
             </button>
             {summary && (
-              <span className="pointer-events-none absolute bottom-full left-0 z-50 mb-1 w-56 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-zinc-300 shadow-xl opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="pointer-events-none absolute bottom-full left-0 z-50 mb-1.5 w-60 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-xs leading-5 text-[var(--text-muted)] shadow-xl opacity-0 transition-opacity group-hover:opacity-100">
                 {summary}
               </span>
             )}
@@ -294,7 +331,7 @@ export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: Markdo
           href={href ?? '#'}
           target="_blank"
           rel="noreferrer"
-          className="text-sky-400 underline underline-offset-2 hover:text-sky-300"
+          className="text-[var(--link)] no-underline hover:text-[var(--link-hover)] hover:underline underline-offset-2"
         >
           {children}
         </a>
@@ -303,7 +340,7 @@ export function MarkdownRenderer({ body, onWikiLink, titles, summaries }: Markdo
   };
 
   return (
-    <div className="prose-note">
+    <div className="prose-note max-w-[70ch] text-[17px] leading-[1.75] text-[var(--text)]">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath, [remarkWikiLinks, { titles }]]}
         rehypePlugins={[
