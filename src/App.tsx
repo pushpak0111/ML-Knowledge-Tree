@@ -1,11 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { NotesPanel } from './components/shell/NotesPanel';
 import { TreeCanvas } from './components/tree/TreeCanvas';
 import { ValidationScreen } from './components/ValidationScreen';
 import { ancestorIds, findRoot, indexTree } from './lib/tree';
-import { useKnowledgeStore } from './store/useKnowledgeStore';
+import {
+  clampNotesWidth,
+  MAX_NOTES_RATIO,
+  MIN_NOTES_WIDTH,
+  MIN_TREE_WIDTH,
+  useKnowledgeStore,
+} from './store/useKnowledgeStore';
 import type { ParsedNote, TreeNode } from './types/knowledge';
 
 type ShellProps = {
@@ -30,11 +36,21 @@ function KnowledgeShell({ nodes, notes }: ShellProps) {
   const reveal = useKnowledgeStore((state) => state.reveal);
   const keepBranchesOpen = useKnowledgeStore((state) => state.keepBranchesOpen);
   const collapseSubtreeOf = useKnowledgeStore((state) => state.collapseSubtreeOf);
+  const notesWidth = useKnowledgeStore((state) => state.notesWidth);
+  const setNotesWidth = useKnowledgeStore((state) => state.setNotesWidth);
+  const resetNotesWidth = useKnowledgeStore((state) => state.resetNotesWidth);
   const { childrenOf } = indexTree(nodes);
+
   const [mobileTab, setMobileTab] = useState<'tree' | 'notes'>('tree');
   const [notesCollapsed, setNotesCollapsed] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [notesScrolled, setNotesScrolled] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const activePointerIdRef = useRef<number | null>(null);
+  const latestWidthRef = useRef<number | null>(null);
+  const prevBodyStyleRef = useRef<{ userSelect: string; cursor: string } | null>(null);
 
   const handleOpenNotes = useCallback(() => {
     setMobileTab('notes');
@@ -54,10 +70,6 @@ function KnowledgeShell({ nodes, notes }: ShellProps) {
     setMobileTab('tree');
   }, []);
 
-  const handleCollapseNotes = useCallback(() => {
-    setNotesCollapsed(true);
-  }, []);
-
   useEffect(() => {
     if (!nodeId) return;
     const ancestors = ancestorIds(nodes, nodeId);
@@ -75,8 +87,103 @@ function KnowledgeShell({ nodes, notes }: ShellProps) {
     }
   }, [nodeId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Clamp persisted width on viewport resize
+  useEffect(() => {
+    const onResize = () => {
+      if (notesWidth === null) return;
+      const wsWidth = workspaceRef.current?.getBoundingClientRect().width ?? window.innerWidth;
+      const clamped = clampNotesWidth(notesWidth, wsWidth);
+      if (clamped !== notesWidth) {
+        setNotesWidth(clamped, false, wsWidth);
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [notesWidth, setNotesWidth]);
+
+  // Restore body styles on unmount if a drag was active
+  useEffect(() => {
+    return () => {
+      if (prevBodyStyleRef.current) {
+        document.body.style.userSelect = prevBodyStyleRef.current.userSelect;
+        document.body.style.cursor = prevBodyStyleRef.current.cursor;
+        prevBodyStyleRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleDividerPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    activePointerIdRef.current = e.pointerId;
+    latestWidthRef.current = null;
+    e.currentTarget.setPointerCapture(e.pointerId);
+
+    prevBodyStyleRef.current = {
+      userSelect: document.body.style.userSelect,
+      cursor: document.body.style.cursor,
+    };
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+    setIsDragging(true);
+  };
+
+  const handleDividerPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (activePointerIdRef.current !== e.pointerId) return;
+    const rect = workspaceRef.current?.getBoundingClientRect();
+    const wsWidth = rect?.width ?? window.innerWidth;
+    const rightEdge = rect?.right ?? window.innerWidth;
+    const rawWidth = rightEdge - e.clientX;
+    const clamped = clampNotesWidth(rawWidth, wsWidth);
+    latestWidthRef.current = clamped;
+    setNotesWidth(clamped, false, wsWidth);
+  };
+
+  const finishDrag = (e: React.PointerEvent<HTMLDivElement>, persist: boolean) => {
+    if (activePointerIdRef.current !== e.pointerId) return;
+    activePointerIdRef.current = null;
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore if pointer capture already released
+    }
+    if (prevBodyStyleRef.current) {
+      document.body.style.userSelect = prevBodyStyleRef.current.userSelect;
+      document.body.style.cursor = prevBodyStyleRef.current.cursor;
+      prevBodyStyleRef.current = null;
+    }
+    setIsDragging(false);
+    if (persist && latestWidthRef.current !== null) {
+      const wsWidth = workspaceRef.current?.getBoundingClientRect().width ?? window.innerWidth;
+      setNotesWidth(latestWidthRef.current, true, wsWidth);
+    }
+    latestWidthRef.current = null;
+  };
+
+  const handleDividerKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const wsWidth = workspaceRef.current?.getBoundingClientRect().width ?? window.innerWidth;
+    const step = e.shiftKey ? 48 : 24;
+    const current = notesWidth ?? Math.round(wsWidth * 0.4);
+    const delta = e.key === 'ArrowLeft' ? step : -step;
+    setNotesWidth(current + delta, true, wsWidth);
+  };
+
+  const wsWidthForAria =
+    workspaceRef.current?.getBoundingClientRect().width ??
+    (typeof window !== 'undefined' ? window.innerWidth : 1200);
+  const maxNotesAria = Math.max(
+    MIN_NOTES_WIDTH,
+    Math.min(Math.floor(wsWidthForAria * MAX_NOTES_RATIO), wsWidthForAria - MIN_TREE_WIDTH),
+  );
+  const currentNotesAria = notesWidth ?? Math.round(wsWidthForAria * 0.4);
+
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
       {/* Below 600px: two top tabs ("Tree" / "Notes") */}
       {!focusMode && (
         <div
@@ -113,10 +220,11 @@ function KnowledgeShell({ nodes, notes }: ShellProps) {
         </div>
       )}
 
-      <div className="relative flex min-h-0 flex-1">
+      {/* Main horizontal flexbox workspace: Tree | Divider | Notes */}
+      <div ref={workspaceRef} className="relative flex min-h-0 flex-1 overflow-hidden">
         {!focusMode && (
           <div
-            className={`min-h-0 min-w-0 flex-1 ${
+            className={`min-h-0 min-w-0 min-[600px]:min-w-[150px] flex-1 ${
               mobileTab === 'tree' ? 'flex' : 'max-[599px]:hidden min-[600px]:flex'
             }`}
           >
@@ -125,6 +233,47 @@ function KnowledgeShell({ nodes, notes }: ShellProps) {
               onOpenNotes={handleOpenNotes}
               dimmedByReading={notesScrolled && !notesCollapsed}
             />
+          </div>
+        )}
+
+        {/* Draggable vertical divider (dedicated flex child, >= 600px) */}
+        {!focusMode && !notesCollapsed && (
+          <div
+            role="separator"
+            tabIndex={0}
+            aria-orientation="vertical"
+            aria-label="Resize notes panel"
+            aria-valuemin={MIN_NOTES_WIDTH}
+            aria-valuemax={maxNotesAria}
+            aria-valuenow={currentNotesAria}
+            title="Drag or use Left/Right arrows to resize · Double-click to reset width"
+            onPointerDown={handleDividerPointerDown}
+            onPointerMove={handleDividerPointerMove}
+            onPointerUp={(e) => finishDrag(e, true)}
+            onPointerCancel={(e) => finishDrag(e, false)}
+            onDoubleClick={resetNotesWidth}
+            onKeyDown={handleDividerKeyDown}
+            className="hidden min-[600px]:flex relative z-20 w-2 shrink-0 touch-none cursor-col-resize items-center justify-center bg-[var(--bg)] select-none focus:outline-none group"
+          >
+            {/* Subtle 1px visible line, highlighted on hover/drag/focus */}
+            <div
+              className={`h-full w-[2px] transition-colors ${
+                isDragging
+                  ? 'bg-[var(--accent)]'
+                  : 'bg-[var(--border)] group-hover:bg-[var(--accent)] group-focus-visible:bg-[var(--accent)]'
+              }`}
+            />
+            <button
+              type="button"
+              aria-label="Collapse notes panel"
+              title="Collapse notes panel"
+              onPointerDown={(e) => e.stopPropagation()}
+              onDoubleClick={(e) => e.stopPropagation()}
+              onClick={() => setNotesCollapsed(true)}
+              className="absolute left-1/2 -translate-x-1/2 flex h-8 w-5 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] shadow-sm transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] cursor-pointer"
+            >
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+            </button>
           </div>
         )}
 
@@ -145,7 +294,7 @@ function KnowledgeShell({ nodes, notes }: ShellProps) {
           notes={notes}
           mobileOpen={mobileTab === 'notes'}
           collapsed={notesCollapsed}
-          onCollapse={handleCollapseNotes}
+          notesWidth={notesWidth}
           onClose={handleCloseMobile}
           focusMode={focusMode}
           onToggleFocus={handleToggleFocus}

@@ -418,7 +418,7 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
   };
 
   return (
-    <div className={`prose-note max-w-[70ch] ${FONT_SIZE_CLASS[fontSize]} leading-[1.75] text-[var(--text)]`}>
+    <div className={`prose-note w-full min-w-0 max-w-[70ch] ${FONT_SIZE_CLASS[fontSize]} leading-[1.75] text-[var(--text)]`}>
       <ReactMarkdown
         remarkPlugins={remarkPlugins}
         rehypePlugins={rehypePlugins}

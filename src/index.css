@@ -107,6 +107,18 @@ body,
   background: var(--scrollbar-thumb-hover);
 }
 
+.prose-note {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.prose-note .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding-bottom: 0.25rem;
+}
+
 /* Syntax highlighting — Light theme (GitHub Light inspired) */
 [data-theme="light"] .hljs {
   color: #24292f;

@@ -4,35 +4,15 @@ import { ChevronDown, ChevronRight, HelpCircle, Maximize2, Minimize2, Moon, Sun,
 import { ancestorIds, findRoot, flattenOutline, indexTree, pathTo } from '../../lib/tree';
 import { buildBacklinks } from '../../lib/backlinks';
 import { estimateReadingMinutes, extractH2Headings } from '../../lib/reading';
-import { useKnowledgeStore } from '../../store/useKnowledgeStore';
+import {
+  useKnowledgeStore,
+} from '../../store/useKnowledgeStore';
 import { useThemeStore } from '../../store/useThemeStore';
 import { MarkdownRenderer, type FontSizeKey, type ZoomMedia } from './MarkdownRenderer';
 import { TYPE_STYLE } from '../tree/typeStyle';
 import type { ParsedNote, TreeNode } from '../../types/knowledge';
 
 const FONT_SIZE_KEY = 'ml-knowledge-tree-font-size';
-const NOTES_WIDTH_KEY = 'ml-knowledge-tree-notes-width';
-const MIN_NOTES_WIDTH = 300;
-const MAX_NOTES_RATIO = 0.7;
-
-function clampNotesWidth(raw: number): number {
-  const maxW = Math.max(MIN_NOTES_WIDTH, Math.floor(window.innerWidth * MAX_NOTES_RATIO));
-  return Math.min(maxW, Math.max(MIN_NOTES_WIDTH, raw));
-}
-
-function getInitialNotesWidth(): number | null {
-  try {
-    const saved = window.localStorage.getItem(NOTES_WIDTH_KEY);
-    if (!saved) return null;
-    const parsed = Number(saved);
-    if (Number.isFinite(parsed) && parsed > 0) {
-      return clampNotesWidth(parsed);
-    }
-  } catch {
-    // Ignore storage errors
-  }
-  return null;
-}
 
 function getInitialFontSize(): FontSizeKey {
   try {
@@ -49,7 +29,7 @@ type NotesPanelProps = {
   notes: Map<string, ParsedNote>;
   mobileOpen: boolean;
   collapsed: boolean;
-  onCollapse: () => void;
+  notesWidth: number | null;
   onClose: () => void;
   focusMode: boolean;
   onToggleFocus: () => void;
@@ -62,7 +42,7 @@ export function NotesPanel({
   notes,
   mobileOpen,
   collapsed,
-  onCollapse,
+  notesWidth,
   onClose,
   focusMode,
   onToggleFocus,
@@ -84,7 +64,6 @@ export function NotesPanel({
   const scrollPositionsRef = useRef<Map<string, number>>(new Map());
   const isHistoryNavRef = useRef(false);
 
-  const [panelWidth, setPanelWidth] = useState<number | null>(getInitialNotesWidth);
   const [tocOpen, setTocOpen] = useState(true);
   const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
   const [fontSize, setFontSize] = useState<FontSizeKey>(getInitialFontSize);
@@ -139,48 +118,6 @@ export function NotesPanel({
     setFontSize(next);
     try {
       window.localStorage.setItem(FONT_SIZE_KEY, next);
-    } catch {
-      // Ignore storage errors
-    }
-  }
-
-  // Drag-resize divider
-  function startResize(e: React.PointerEvent<HTMLDivElement>) {
-    e.preventDefault();
-    const prevUserSelect = document.body.style.userSelect;
-    const prevCursor = document.body.style.cursor;
-    document.body.style.userSelect = 'none';
-    document.body.style.cursor = 'col-resize';
-    let latestWidth: number | null = null;
-
-    const onMove = (moveEvent: PointerEvent) => {
-      const next = clampNotesWidth(window.innerWidth - moveEvent.clientX);
-      latestWidth = next;
-      setPanelWidth(next);
-    };
-
-    const onUp = () => {
-      document.body.style.userSelect = prevUserSelect;
-      document.body.style.cursor = prevCursor;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      if (latestWidth !== null) {
-        try {
-          window.localStorage.setItem(NOTES_WIDTH_KEY, String(latestWidth));
-        } catch {
-          // Ignore storage errors
-        }
-      }
-    };
-
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-  }
-
-  function resetWidth() {
-    setPanelWidth(null);
-    try {
-      window.localStorage.removeItem(NOTES_WIDTH_KEY);
     } catch {
       // Ignore storage errors
     }
@@ -384,7 +321,7 @@ export function NotesPanel({
     ? 'w-full'
     : collapsed
     ? 'min-[600px]:hidden'
-    : 'min-[600px]:static min-[600px]:w-[var(--notes-w)] min-[600px]:min-w-[300px] min-[600px]:max-w-[70vw] min-[600px]:shrink-0';
+    : 'min-[600px]:static min-[600px]:w-[var(--notes-w)] min-[600px]:min-w-[280px] min-[600px]:max-w-[85vw] min-[600px]:shrink-0';
 
   return (
     <>
@@ -392,36 +329,12 @@ export function NotesPanel({
         style={
           focusMode || collapsed
             ? undefined
-            : ({ '--notes-w': panelWidth !== null ? `${panelWidth}px` : '40vw' } as React.CSSProperties)
+            : ({ '--notes-w': notesWidth !== null ? `${notesWidth}px` : '40%' } as React.CSSProperties)
         }
-        className={`relative flex h-full flex-col border-l border-[var(--border)] bg-[var(--surface)] text-[var(--text)] ${panelSizeClass} ${
+        className={`relative flex h-full min-w-0 flex-col overflow-hidden bg-[var(--surface)] text-[var(--text)] ${panelSizeClass} ${
           mobileOpen || focusMode ? 'max-[599px]:flex max-[599px]:w-full' : 'max-[599px]:hidden'
         }`}
       >
-        {/* Left-edge drag handle + collapse chevron on >= 600px (hidden in focus mode) */}
-        {!focusMode && !collapsed && (
-          <div
-            role="separator"
-            aria-orientation="vertical"
-            aria-label="Resize notes panel"
-            title="Drag to resize · Double-click to reset width"
-            onPointerDown={startResize}
-            onDoubleClick={resetWidth}
-            className="hidden min-[600px]:flex absolute inset-y-0 -left-[3px] z-10 w-[6px] cursor-col-resize items-center justify-center transition-colors hover:bg-[var(--accent)]/40 active:bg-[var(--accent)]/60"
-          >
-            <button
-              type="button"
-              aria-label="Collapse notes panel"
-              title="Collapse notes panel"
-              onPointerDown={(e) => e.stopPropagation()}
-              onDoubleClick={(e) => e.stopPropagation()}
-              onClick={onCollapse}
-              className="flex h-8 w-5 -translate-x-1 items-center justify-center rounded-l-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] shadow-sm transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--text)] cursor-pointer"
-            >
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-            </button>
-          </div>
-        )}
 
         {/* Slim 44px single-row sticky header */}
         <div className="flex h-11 shrink-0 items-center gap-1.5 overflow-x-auto border-b border-[var(--border)] px-3 whitespace-nowrap">
@@ -545,10 +458,10 @@ export function NotesPanel({
           ref={panelRef}
           onScroll={handleScroll}
           style={{ overflowAnchor: 'auto' }}
-          className="min-h-0 flex-1 overflow-y-auto scroll-pt-11 px-6 py-6"
+          className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden scroll-pt-11 px-6 py-6"
         >
           {!node || !note ? (
-            <div className="mx-auto max-w-[70ch] space-y-3">
+            <div className="mx-auto w-full max-w-[70ch] space-y-3">
               <p className="text-sm text-[var(--text-muted)]">No topic for "{nodeId ?? ''}".</p>
               {root ? (
                 <Link
@@ -562,7 +475,7 @@ export function NotesPanel({
           ) : (
             <article
               key={selectedId ?? node.id}
-              className={`mx-auto space-y-6 ${focusMode ? 'max-w-[760px]' : 'max-w-[70ch]'}`}
+              className={`mx-auto w-full min-w-0 space-y-6 ${focusMode ? 'max-w-[760px]' : 'max-w-[70ch]'}`}
             >
               {/* Breadcrumbs */}
               <nav className="text-xs leading-5 text-[var(--text-subtle)]" aria-label="Breadcrumb">
