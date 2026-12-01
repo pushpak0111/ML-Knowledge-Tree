@@ -45,7 +45,8 @@ Log loss = −(1/5) · sum = **0.0311**
 
 Log loss = **0.4268**, much higher, so a worse classifier.
 
-> The sheet's "corrected probability" for sample 1 of the good classifier shows 0.8, but 1 − 0.1 = 0.9, which is what I used.
+The sheet's "corrected probability" for sample 1 of the good classifier shows 0.8, but 1 − 0.1 = 0.9, which is what I used.
+
 > ✦ Added by AI: scikit-learn's `log_loss` uses the natural log, so the same two examples give 0.0715 (good) and 0.9828 (bad). The ranking is the same.
 
 Part of [[classification-evaluation]].

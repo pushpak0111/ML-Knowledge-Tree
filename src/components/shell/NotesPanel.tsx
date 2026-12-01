@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useNavigationType, useParams } from 'react-router-dom';
 import { ChevronDown, ChevronRight, HelpCircle, Maximize2, Minimize2, Moon, Sun, X } from 'lucide-react';
 import { ancestorIds, findRoot, flattenOutline, indexTree, pathTo } from '../../lib/tree';
 import { buildBacklinks } from '../../lib/backlinks';
@@ -13,7 +13,7 @@ import type { ParsedNote, TreeNode } from '../../types/knowledge';
 const FONT_SIZE_KEY = 'ml-knowledge-tree-font-size';
 const NOTES_WIDTH_KEY = 'ml-knowledge-tree-notes-width';
 const MIN_NOTES_WIDTH = 300;
-const MAX_NOTES_RATIO = 0.65;
+const MAX_NOTES_RATIO = 0.7;
 
 function clampNotesWidth(raw: number): number {
   const maxW = Math.max(MIN_NOTES_WIDTH, Math.floor(window.innerWidth * MAX_NOTES_RATIO));
@@ -71,15 +71,20 @@ export function NotesPanel({
 }: NotesPanelProps) {
   const { nodeId } = useParams();
   const navigate = useNavigate();
+  const navigationType = useNavigationType();
   const node = nodeId ? nodes.find((item) => item.id === nodeId) : undefined;
   const note = nodeId ? notes.get(nodeId) : undefined;
   const root = findRoot(nodes);
   const titles = useMemo(() => new Map(nodes.map((item) => [item.id, item.title])), [nodes]);
   const summaries = useMemo(() => new Map(nodes.map((item) => [item.id, item.summary])), [nodes]);
   const panelRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const rafIdRef = useRef<number | null>(null);
+  const lastScrolledRef = useRef(false);
+  const scrollPositionsRef = useRef<Map<string, number>>(new Map());
+  const isHistoryNavRef = useRef(false);
 
   const [panelWidth, setPanelWidth] = useState<number | null>(getInitialNotesWidth);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [tocOpen, setTocOpen] = useState(true);
   const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
   const [fontSize, setFontSize] = useState<FontSizeKey>(getInitialFontSize);
@@ -103,6 +108,7 @@ export function NotesPanel({
 
   const keepBranchesOpen = useKnowledgeStore((s) => s.keepBranchesOpen);
   const setKeepBranchesOpen = useKnowledgeStore((s) => s.setKeepBranchesOpen);
+  const selectedId = useKnowledgeStore((s) => s.selectedId);
   const history = useKnowledgeStore((s) => s.history);
   const historyIndex = useKnowledgeStore((s) => s.historyIndex);
   const goBack = useKnowledgeStore((s) => s.goBack);
@@ -192,36 +198,90 @@ export function NotesPanel({
     document.title = node ? `${node.title} · ML Knowledge Tree` : 'ML Knowledge Tree';
   }, [node]);
 
-  // Reset scroll & progress on note change
-  useEffect(() => {
-    if (panelRef.current) panelRef.current.scrollTop = 0;
-    setScrollProgress(0);
-    setActiveHeadingId(headings[0]?.id ?? null);
-    onScrolledChange(false);
-  }, [nodeId]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Track scroll progress, attention dimming, and active H2 heading
-  const handleScroll = useCallback(() => {
-    const el = panelRef.current;
-    if (!el) return;
-    const maxScroll = el.scrollHeight - el.clientHeight;
-    const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, el.scrollTop / maxScroll)) : 0;
-    setScrollProgress(ratio);
-    onScrolledChange(el.scrollTop > 32);
-
-    if (headings.length > 0) {
-      const containerTop = el.getBoundingClientRect().top;
-      let current = headings[0]!.id;
-      for (const h of headings) {
-        const headingEl = document.getElementById(h.id);
-        if (!headingEl) continue;
-        if (headingEl.getBoundingClientRect().top - containerTop <= 72) {
-          current = h.id;
-        }
-      }
-      setActiveHeadingId(current);
+  const setProgressWidth = useCallback((ratio: number) => {
+    if (progressBarRef.current) {
+      progressBarRef.current.style.width = `${Math.round(ratio * 100)}%`;
     }
-  }, [headings, onScrolledChange]);
+  }, []);
+
+  // Reset scroll & progress on note change (restore saved scroll only on Back/Forward)
+  useEffect(() => {
+    const activeId = selectedId ?? nodeId;
+    if (!activeId) return;
+
+    const el = panelRef.current;
+    const isBackOrForward = isHistoryNavRef.current || navigationType === 'POP';
+    isHistoryNavRef.current = false;
+
+    const targetTop = isBackOrForward ? (scrollPositionsRef.current.get(activeId) ?? 0) : 0;
+
+    if (!isBackOrForward) {
+      scrollPositionsRef.current.set(activeId, 0);
+      setProgressWidth(0);
+      lastScrolledRef.current = false;
+      onScrolledChange(false);
+    }
+
+    setActiveHeadingId(headings[0]?.id ?? null);
+
+    if (el) {
+      if (targetTop === 0) {
+        el.scrollTo({ top: 0 });
+      } else {
+        requestAnimationFrame(() => {
+          el.scrollTo({ top: targetTop });
+          const maxScroll = el.scrollHeight - el.clientHeight;
+          const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, targetTop / maxScroll)) : 0;
+          setProgressWidth(ratio);
+          const nextScrolled = targetTop > 32;
+          lastScrolledRef.current = nextScrolled;
+          onScrolledChange(nextScrolled);
+        });
+      }
+    }
+  }, [selectedId, historyIndex]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Throttled scroll handler: updates progress bar via ref and only updates state when values change
+  const handleScroll = useCallback(() => {
+    if (rafIdRef.current !== null) return;
+    rafIdRef.current = requestAnimationFrame(() => {
+      rafIdRef.current = null;
+      const el = panelRef.current;
+      if (!el) return;
+      const activeId = selectedId ?? nodeId;
+      if (activeId) {
+        scrollPositionsRef.current.set(activeId, el.scrollTop);
+      }
+      const maxScroll = el.scrollHeight - el.clientHeight;
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, el.scrollTop / maxScroll)) : 0;
+      setProgressWidth(ratio);
+
+      const nextScrolled = el.scrollTop > 32;
+      if (nextScrolled !== lastScrolledRef.current) {
+        lastScrolledRef.current = nextScrolled;
+        onScrolledChange(nextScrolled);
+      }
+
+      if (headings.length > 0) {
+        const containerTop = el.getBoundingClientRect().top;
+        let current = headings[0]!.id;
+        for (const h of headings) {
+          const headingEl = document.getElementById(h.id);
+          if (!headingEl) continue;
+          if (headingEl.getBoundingClientRect().top - containerTop <= 72) {
+            current = h.id;
+          }
+        }
+        setActiveHeadingId((prev) => (prev === current ? prev : current));
+      }
+    });
+  }, [headings, onScrolledChange, selectedId, nodeId, setProgressWidth]);
+
+  useEffect(() => {
+    return () => {
+      if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
+    };
+  }, []);
 
   // Keyboard shortcuts: [ ] f t ? Esc
   useEffect(() => {
@@ -284,14 +344,18 @@ export function NotesPanel({
   const backlinks = useMemo(() => buildBacklinks(notes), [notes]);
   const mentionedIn = nodeId ? (backlinks.get(nodeId) ?? []) : [];
 
-  function handleWikiLink(id: string) {
-    navigateToTopic(id);
-    onClose();
-  }
+  const handleWikiLink = useCallback(
+    (id: string) => {
+      navigateToTopic(id);
+      onClose();
+    },
+    [navigateToTopic, onClose],
+  );
 
   function handleBack() {
     const prevId = goBack();
     if (prevId) {
+      isHistoryNavRef.current = true;
       reveal(ancestorIds(nodes, prevId));
       void navigate(`/${prevId}`);
     }
@@ -300,6 +364,7 @@ export function NotesPanel({
   function handleForward() {
     const nextId = goForward();
     if (nextId) {
+      isHistoryNavRef.current = true;
       reveal(ancestorIds(nodes, nextId));
       void navigate(`/${nextId}`);
     }
@@ -318,8 +383,8 @@ export function NotesPanel({
   const panelSizeClass = focusMode
     ? 'w-full'
     : collapsed
-    ? 'min-[800px]:hidden'
-    : 'min-[800px]:static min-[800px]:w-[var(--notes-w)] min-[800px]:min-w-[300px] min-[800px]:max-w-[65vw] min-[800px]:shrink-0';
+    ? 'min-[600px]:hidden'
+    : 'min-[600px]:static min-[600px]:w-[var(--notes-w)] min-[600px]:min-w-[300px] min-[600px]:max-w-[70vw] min-[600px]:shrink-0';
 
   return (
     <>
@@ -327,13 +392,13 @@ export function NotesPanel({
         style={
           focusMode || collapsed
             ? undefined
-            : ({ '--notes-w': panelWidth !== null ? `${panelWidth}px` : '32vw' } as React.CSSProperties)
+            : ({ '--notes-w': panelWidth !== null ? `${panelWidth}px` : '40vw' } as React.CSSProperties)
         }
         className={`relative flex h-full flex-col border-l border-[var(--border)] bg-[var(--surface)] text-[var(--text)] ${panelSizeClass} ${
-          mobileOpen || focusMode ? 'fixed inset-0 z-20 min-[800px]:static' : 'max-[799px]:hidden'
+          mobileOpen || focusMode ? 'max-[599px]:flex max-[599px]:w-full' : 'max-[599px]:hidden'
         }`}
       >
-        {/* Left-edge drag handle + collapse chevron on desktop (>= 800px, hidden in focus mode) */}
+        {/* Left-edge drag handle + collapse chevron on >= 600px (hidden in focus mode) */}
         {!focusMode && !collapsed && (
           <div
             role="separator"
@@ -342,7 +407,7 @@ export function NotesPanel({
             title="Drag to resize · Double-click to reset width"
             onPointerDown={startResize}
             onDoubleClick={resetWidth}
-            className="hidden min-[800px]:flex absolute inset-y-0 -left-[3px] z-10 w-[6px] cursor-col-resize items-center justify-center transition-colors hover:bg-[var(--accent)]/40 active:bg-[var(--accent)]/60"
+            className="hidden min-[600px]:flex absolute inset-y-0 -left-[3px] z-10 w-[6px] cursor-col-resize items-center justify-center transition-colors hover:bg-[var(--accent)]/40 active:bg-[var(--accent)]/60"
           >
             <button
               type="button"
@@ -358,20 +423,8 @@ export function NotesPanel({
           </div>
         )}
 
-        {/* Mobile header */}
-        <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3 min-[800px]:hidden">
-          <p className="text-sm font-medium text-[var(--text)]">Notes</p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-sm text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
-          >
-            Close
-          </button>
-        </div>
-
-        {/* Top bar: back/forward + branch toggle + text size + Focus + help + theme */}
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] px-4 py-2">
+        {/* Slim 44px single-row sticky header */}
+        <div className="flex h-11 shrink-0 items-center gap-1.5 overflow-x-auto border-b border-[var(--border)] px-3 whitespace-nowrap">
           <button
             type="button"
             disabled={!canBack}
@@ -394,14 +447,17 @@ export function NotesPanel({
           <div className="flex-1" />
 
           {!focusMode && (
-            <label className="hidden sm:flex cursor-pointer items-center gap-1.5 text-[11px] text-[var(--text-muted)] select-none mr-1">
+            <label
+              className="hidden min-[720px]:flex cursor-pointer items-center gap-1.5 text-[11px] text-[var(--text-muted)] select-none mr-1"
+              title="Keep other branches open"
+            >
               <input
                 type="checkbox"
                 className="h-3 w-3 accent-[var(--accent)]"
                 checked={keepBranchesOpen}
                 onChange={(e) => setKeepBranchesOpen(e.target.checked)}
               />
-              Keep other branches open
+              <span>Keep open</span>
             </label>
           )}
 
@@ -477,17 +533,19 @@ export function NotesPanel({
         </div>
 
         {/* Reading progress bar */}
-        <div className="h-[2px] w-full bg-[var(--border)]" aria-hidden>
+        <div className="h-[2px] w-full shrink-0 bg-[var(--border)]" aria-hidden>
           <div
-            className="h-full bg-[var(--accent)] transition-[width] duration-75"
-            style={{ width: `${Math.round(scrollProgress * 100)}%` }}
+            ref={progressBarRef}
+            className="h-full bg-[var(--accent)]"
+            style={{ width: '0%' }}
           />
         </div>
 
         <div
           ref={panelRef}
           onScroll={handleScroll}
-          className="min-h-0 flex-1 overflow-y-auto px-6 py-6"
+          style={{ overflowAnchor: 'auto' }}
+          className="min-h-0 flex-1 overflow-y-auto scroll-pt-11 px-6 py-6"
         >
           {!node || !note ? (
             <div className="mx-auto max-w-[70ch] space-y-3">
@@ -502,7 +560,10 @@ export function NotesPanel({
               ) : null}
             </div>
           ) : (
-            <article className={`mx-auto space-y-6 ${focusMode ? 'max-w-[760px]' : 'max-w-[70ch]'}`}>
+            <article
+              key={selectedId ?? node.id}
+              className={`mx-auto space-y-6 ${focusMode ? 'max-w-[760px]' : 'max-w-[70ch]'}`}
+            >
               {/* Breadcrumbs */}
               <nav className="text-xs leading-5 text-[var(--text-subtle)]" aria-label="Breadcrumb">
                 {pathTo(nodes, node.id).map((crumb, index) => (

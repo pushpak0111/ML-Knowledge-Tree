@@ -8,7 +8,7 @@
  * - "✦ Added by AI" blockquotes → purple tint + Info icon
  * - "⚠ Please check" blockquotes → amber tint + AlertTriangle icon
  */
-import { useEffect, useRef, useCallback, useState } from 'react';
+import { memo, useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -84,7 +84,7 @@ async function ensureMermaid(theme: Theme) {
   return mermaid;
 }
 
-function MermaidBlock({
+const MermaidBlock = memo(function MermaidBlock({
   code,
   theme,
   onZoomMedia,
@@ -98,7 +98,6 @@ function MermaidBlock({
 
   useEffect(() => {
     let cancelled = false;
-    setSvg(null);
     setError(null);
     void ensureMermaid(theme).then(async (mermaid) => {
       if (cancelled) return;
@@ -142,14 +141,14 @@ function MermaidBlock({
         }
       }}
       title={svg && onZoomMedia ? 'Click to enlarge diagram' : undefined}
-      className={`my-5 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] p-4 text-center [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full ${
+      className={`my-5 min-h-[180px] flex items-center justify-center overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] p-4 text-center [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full ${
         svg && onZoomMedia ? 'cursor-zoom-in transition-colors hover:border-[var(--border-strong)]' : ''
       }`}
       aria-label="Mermaid diagram"
       dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}
     />
   );
-}
+});
 
 // ── Copy button for code blocks ────────────────────────────────────────────
 function CopyButton({ getText }: { getText: () => string }) {
@@ -195,7 +194,7 @@ function extractText(node: React.ReactNode): string {
 }
 
 // ── Main component ─────────────────────────────────────────────────────────
-export function MarkdownRenderer({
+export const MarkdownRenderer = memo(function MarkdownRenderer({
   body,
   onWikiLink,
   titles,
@@ -205,6 +204,22 @@ export function MarkdownRenderer({
 }: MarkdownRendererProps) {
   const theme = useThemeStore((s) => s.theme);
   const content = body.replace(/^---[\s\S]*?---\s*\n?/, '');
+
+  const remarkPlugins = useMemo(
+    () => [remarkGfm, remarkMath, [remarkWikiLinks, { titles }] as [typeof remarkWikiLinks, { titles?: Map<string, string> }]],
+    [titles],
+  );
+
+  const rehypePlugins = useMemo(
+    () => [
+      rehypeKatex,
+      [rehypeHighlight, { detect: true, ignoreMissing: true, plainText: ['mermaid'] }] as [
+        typeof rehypeHighlight,
+        { detect: boolean; ignoreMissing: boolean; plainText: string[] },
+      ],
+    ],
+    [],
+  );
 
   // Track duplicate H2 slugs per render pass so IDs match extractH2Headings
   const h2Counts = new Map<string, number>();
@@ -318,7 +333,7 @@ export function MarkdownRenderer({
         onClick={() => {
           if (src && onZoomMedia) onZoomMedia({ kind: 'image', src, alt: alt ?? '' });
         }}
-        className={`my-5 mx-auto block max-w-full rounded-lg dark:bg-zinc-100 dark:p-2 ${
+        className={`my-5 mx-auto block min-h-[120px] max-w-full rounded-lg dark:bg-zinc-100 dark:p-2 ${
           onZoomMedia ? 'cursor-zoom-in' : ''
         }`}
       />
@@ -405,15 +420,12 @@ export function MarkdownRenderer({
   return (
     <div className={`prose-note max-w-[70ch] ${FONT_SIZE_CLASS[fontSize]} leading-[1.75] text-[var(--text)]`}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath, [remarkWikiLinks, { titles }]]}
-        rehypePlugins={[
-          rehypeKatex,
-          [rehypeHighlight, { detect: true, ignoreMissing: true, plainText: ['mermaid'] }],
-        ]}
+        remarkPlugins={remarkPlugins}
+        rehypePlugins={rehypePlugins}
         components={components}
       >
         {content}
       </ReactMarkdown>
     </div>
   );
-}
+});
