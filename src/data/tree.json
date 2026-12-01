@@ -1370,7 +1370,7 @@
     "type": "concept",
     "parentId": "supervised-learning",
     "order": 3,
-    "summary": "Combining many models: bagging (Random Forest) and boosting (XGBoost, CatBoost, LightGBM).",
+    "summary": "Combines multiple models for stronger predictions through bagging, boosting or stacking.",
     "tags": [
       "ensemble"
     ]
@@ -1573,6 +1573,215 @@
     "summary": "The models that group similar points: k-means, hierarchical clustering and DBSCAN.",
     "tags": [
       "structure"
+    ]
+  },
+  {
+    "id": "bagging",
+    "title": "Bagging (Bootstrap Aggregation)",
+    "type": "category",
+    "parentId": "ensemble-learning",
+    "order": 1,
+    "summary": "Train independent estimators on sampled datasets and aggregate their outputs.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "bootstrapping",
+    "title": "Bootstrapping (Sampling with Replacement)",
+    "type": "technique",
+    "parentId": "bagging",
+    "order": 1,
+    "summary": "Create training samples by drawing rows with replacement.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "ensemble-aggregation",
+    "title": "Ensemble Aggregation and Voting",
+    "type": "technique",
+    "parentId": "ensemble-learning",
+    "order": 2,
+    "summary": "Combine model outputs using hard voting, soft voting, averaging or weighted aggregation.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "voting-ensemble",
+    "title": "Voting Classifier and Regressor",
+    "type": "algorithm",
+    "parentId": "ensemble-learning",
+    "order": 3,
+    "summary": "Combine predictions from a list of independently fitted models.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "random-forest",
+    "title": "Random Forest",
+    "type": "algorithm",
+    "parentId": "bagging",
+    "order": 2,
+    "summary": "Bagging of decision trees with random row sampling and random feature subsets at splits.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "random-forest-parameters",
+    "title": "Random Forest Parameters",
+    "type": "technique",
+    "parentId": "random-forest",
+    "order": 1,
+    "summary": "Control tree count, sampling, split features, depth, OOB evaluation and parallelism.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "out-of-bag-score",
+    "title": "Out-of-Bag (OOB) Score",
+    "type": "metric",
+    "parentId": "random-forest",
+    "order": 2,
+    "summary": "Estimate performance using predictions from trees that did not train on each row.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "boosting",
+    "title": "Boosting",
+    "type": "category",
+    "parentId": "ensemble-learning",
+    "order": 4,
+    "summary": "Sequentially improve weak learners by correcting errors and combining their contributions.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "learning-rate",
+    "title": "Learning Rate",
+    "type": "concept",
+    "parentId": "boosting",
+    "order": 1,
+    "summary": "Controls the size of each iterative update or new learner contribution.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "gradient-descent",
+    "title": "Gradient Descent",
+    "type": "technique",
+    "parentId": "boosting",
+    "order": 2,
+    "summary": "Iteratively update parameters in the direction opposite the loss gradient.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "bias-and-variance",
+    "title": "Bias and Variance",
+    "type": "concept",
+    "parentId": "improving-model-performance",
+    "order": 2,
+    "summary": "Bias is systematic model error; variance is sensitivity to training data changes.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "adaboost",
+    "title": "AdaBoost (Adaptive Boosting)",
+    "type": "algorithm",
+    "parentId": "boosting",
+    "order": 3,
+    "summary": "Sequentially reweight training samples to emphasize mistakes made by earlier weak learners.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "gradient-boosting",
+    "title": "Gradient Boosting",
+    "type": "algorithm",
+    "parentId": "boosting",
+    "order": 4,
+    "summary": "Build an additive model by fitting weak learners to negative gradients of the loss.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "xgboost",
+    "title": "XGBoost (Extreme Gradient Boosting)",
+    "type": "algorithm",
+    "parentId": "boosting",
+    "order": 5,
+    "summary": "Optimized gradient boosting with efficient split computation and regularization.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "catboost",
+    "title": "CatBoost (Categorical Gradient Boosting)",
+    "type": "algorithm",
+    "parentId": "boosting",
+    "order": 6,
+    "summary": "Gradient boosting with native categorical-feature handling and ordered boosting options.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "ordered-boosting",
+    "title": "Ordered Boosting",
+    "type": "technique",
+    "parentId": "catboost",
+    "order": 1,
+    "summary": "Use ordered preceding examples to reduce prediction shift and target leakage.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "lightgbm",
+    "title": "LightGBM (Light Gradient Boosting Machine)",
+    "type": "algorithm",
+    "parentId": "boosting",
+    "order": 7,
+    "summary": "Efficient gradient boosting using best-first leaf-wise tree growth.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "tree-growth-strategies",
+    "title": "Level-wise, Symmetric and Leaf-wise Tree Growth",
+    "type": "concept",
+    "parentId": "boosting",
+    "order": 8,
+    "summary": "Compare common tree growth strategies in CatBoost, XGBoost and LightGBM.",
+    "tags": [
+      "ensemble"
+    ]
+  },
+  {
+    "id": "stacking",
+    "title": "Stacking (Stacked Generalization)",
+    "type": "algorithm",
+    "parentId": "ensemble-learning",
+    "order": 5,
+    "summary": "Train a final model on predictions from base models.",
+    "tags": [
+      "ensemble"
     ]
   }
 ]
