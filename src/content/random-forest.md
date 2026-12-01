@@ -13,56 +13,97 @@ related:
 alsoRelevantTo:
 - classification-algorithms
 - regression-algorithms
-source: Day 6 lecture slides + handwritten notes
+source: Day 6 lecture and handwritten notes; expanded study explanations
 ---
 
 ## Definition
-Used for classification and regression. Works like bagging with additional randomness in features. Uses decision trees as estimators (slides 11–13).
+Random Forest is an ensemble of decision trees used for classification and regression. It combines row sampling with random feature selection at each split. See [[decision-tree]] and [[bagging]].
 
-## Training and prediction
-1. Create sampled datasets from training rows.
-2. Train a [[decision-tree]] on each sample, considering a random subset of features at each split.
-3. Aggregate all predictions. Classification uses soft voting (averaged probabilities); regression uses mean predictions.
+## Training
+1. Draw a bootstrap dataset for each tree.
+2. At each node, randomly select a subset of features and find a useful split among them.
+3. Repeat until a stopping criterion is reached.
+4. Train many trees independently; use parallel workers if appropriate.
+5. Combine their predictions. The trees are diverse because their training samples and candidate features differ.
 
 ```mermaid
-flowchart LR
- D[Training data] --> B1[Sample 1]
- D --> B2[Sample 2]
- D --> BN[Sample n]
- B1 --> T1[Decision tree 1]
- B2 --> T2[Decision tree 2]
- BN --> TN[Decision tree n]
- T1 --> A[Aggregate]
+flowchart TD
+ D[Training rows] --> B1[Bootstrap 1]
+ D --> B2[Bootstrap 2]
+ D --> B3[Bootstrap 3]
+ B1 --> T1[Tree 1 random features]
+ B2 --> T2[Tree 2 random features]
+ B3 --> T3[Tree 3 random features]
+ T1 --> A[Average outputs]
  T2 --> A
- TN --> A
+ T3 --> A
  A --> P[Prediction]
 ```
-> ✦ Added by AI (diagram reconstructed from handwritten notes)
 
-## Advantages
-- Widely used, robust model.
-- Two-way randomization helps reduce variance.
-- Parallel computing is possible because trees train independently.
+> ✦ Added by AI — expanded training explanation, diagram, examples and code.
 
-## Disadvantages
-- More memory and time than linear models, potentially slow for very large data.
-- Not very well suited to text / sparse data (lecture guideline).
-- Regression predictions cannot extrapolate beyond the range of training target values for ordinary mean-leaf forests.
+## Prediction mathematics
+For classification, scikit-learn averages tree class probabilities (the class proportions in the relevant leaves) and chooses the largest probability:
+$$\hat c=\arg\max_c\frac{1}{T}\sum_{t=1}^{T}p_t(c\mid x).$$
+For regression, average the numerical outputs:
+$$\hat y=\frac{1}{T}\sum_{t=1}^{T}f_t(x).$$
 
-## Parameters
-[[random-forest-parameters]] and [[out-of-bag-score]].
+## Worked example
+Three trees predict disease probability 0.9, 0.4, 0.8. Average=0.7, so class 1 at threshold 0.5. For regression predictions 30, 36, 39, mean=35. With ordinary constant-leaf regression trees, the forest cannot extrapolate beyond the training target range.
 
-## Python
-> ✦ Added by AI (illustrative code)
+## Classification implementation
 
 ```python
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report
-model = RandomForestClassifier(n_estimators=100, max_samples=0.8,
-    max_features='sqrt', max_depth=8, oob_score=True,
-    bootstrap=True, n_jobs=-1, random_state=7)
+X, y = load_breast_cancer(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, stratify=y, random_state=42)
+from sklearn.ensemble import RandomForestClassifier
+model = RandomForestClassifier(n_estimators=150, max_features="sqrt", max_samples=0.8, oob_score=True, n_jobs=-1, random_state=42)
 model.fit(X_train, y_train)
-print(model.oob_score_)
-print(classification_report(y_test, model.predict(X_test)))
+y_pred = model.predict(X_test)
+print(classification_report(y_test, y_pred))
 ```
-Use `RandomForestRegressor` for numerical targets and [[regression-evaluation]] for evaluation. Compare to [[boosting]] and [[overfitting]].
+
+```python
+print('OOB:', model.oob_score_)
+print('Top feature indices:', model.feature_importances_.argsort()[-5:][::-1])
+```
+
+## Regression implementation
+
+```python
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_absolute_error, r2_score
+X, y = load_diabetes(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42)
+from sklearn.ensemble import RandomForestRegressor
+model = RandomForestRegressor(n_estimators=100, max_depth=8, random_state=42, n_jobs=-1)
+model.fit(X_train, y_train)
+pred = model.predict(X_test)
+print("MAE:", mean_absolute_error(y_test, pred))
+print("R2:", r2_score(y_test, pred))
+```
+
+## Advantages
+- Two sources of randomness help reduce correlated errors and variance.
+- Fits nonlinear interactions; usually no feature scaling needed.
+- Independent trees allow parallel training and prediction.
+- Supports feature importance and [[out-of-bag-score]] as diagnostic tools.
+
+## Disadvantages
+More trees require more memory and inference time. Sparse text data may be better served by linear models; this is not an absolute restriction. Impurity-based importance can favor high-cardinality features; use held-out permutation importance when appropriate. Deep trees may still overfit, and regression extrapolation is limited.
+
+## Tuning and evaluation
+Use [[random-forest-parameters]] for n_estimators, max_features, max_samples, max_depth and OOB diagnostics. Compare with a single tree using [[classification-evaluation]] or [[regression-evaluation]].
+
+## Interview questions
+**How is RF different from bagging?** Random features at splits. **Does it use soft voting?** scikit-learn classification averages tree probabilities. **Does increasing trees always improve accuracy?** No; improvements may plateau. **Can it train in parallel?** Yes.
+
+## References
+- Day 6 slides 11–13 and handwritten Random Forest sketch.
+- [RandomForestClassifier API](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html)
